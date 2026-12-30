@@ -7,6 +7,98 @@ const UKDA = (() => {
 
   const CART_KEY = "ukda_cart_v1";
 
+  /* ---- header fixes: full width, icon-only actions, clean search ----
+     (CSS yahan se lagta hai taaki sirf store.js update karna pade) */
+  (function injectHeaderCss() {
+    if (document.getElementById("ukda-header-fix")) return;
+    const st = document.createElement("style");
+    st.id = "ukda-header-fix";
+    st.textContent = `/* =========================================================
+   HEADER FIX — full width · icon-only actions · clean search
+   ========================================================= */
+.site-top .page.topnav-inner {
+  max-width: none;
+  width: 100%;
+  padding-left: 28px;
+  padding-right: 28px;
+}
+@media (max-width: 760px) {
+  .site-top .page.topnav-inner { padding-left: 16px; padding-right: 16px; }
+}
+
+/* icon-only actions (no pill borders) */
+.topnav-actions { gap: 4px; }
+.topnav .nav-icon,
+.topnav .cart-btn {
+  border: 0;
+  background: transparent;
+  color: inherit;
+  height: 40px;
+  min-width: 40px;
+  padding: 0 10px;
+  border-radius: 999px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  font-size: .8rem;
+  font-weight: 650;
+  transition: background .2s;
+}
+.topnav .nav-icon:hover,
+.topnav .cart-btn:hover { background: rgba(0, 0, 0, .06); opacity: 1; }
+.topnav .nav-icon svg,
+.topnav .cart-btn svg { width: 20px; height: 20px; }
+.topnav .nav-icon.signed-in { background: rgba(0, 0, 0, .06); color: #111; }
+
+/* count badges sit on the icon */
+.topnav .wish-count,
+.topnav .cart-count {
+  min-width: 17px;
+  height: 17px;
+  padding: 0 4px;
+  border-radius: 999px;
+  background: #111;
+  color: #fff;
+  font-size: .6rem;
+  font-weight: 800;
+  display: inline-grid;
+  place-items: center;
+}
+
+/* home: transparent header keeps white icons */
+body.home .topnav .nav-icon,
+body.home .topnav .cart-btn { background: transparent; color: #fff; }
+body.home .topnav .nav-icon:hover,
+body.home .topnav .cart-btn:hover { background: rgba(255, 255, 255, .18); }
+body.home .topnav .wish-count,
+body.home .topnav .cart-count { background: #fff; color: #111; }
+body.home .topnav.scrolled .nav-icon,
+body.home .topnav.scrolled .cart-btn { color: #111; background: transparent; }
+body.home .topnav.scrolled .nav-icon:hover,
+body.home .topnav.scrolled .cart-btn:hover { background: rgba(0, 0, 0, .06); }
+body.home .topnav.scrolled .wish-count,
+body.home .topnav.scrolled .cart-count { background: #111; color: #fff; }
+
+/* search box: no square focus ring, whole pill highlights instead */
+.nav-search input,
+.nav-search input:focus,
+.nav-search input:focus-visible {
+  outline: none !important;
+  box-shadow: none !important;
+  -webkit-appearance: none;
+  appearance: none;
+  background: transparent !important;
+  border: 0;
+}
+.nav-search:focus-within { border-color: #111; }
+body.home .topnav .nav-search:focus-within { border-color: #fff; background: rgba(0, 0, 0, .25); }
+body.home .topnav.scrolled .nav-search:focus-within { border-color: #111; background: #fff; }
+.nav-search input::-webkit-search-cancel-button { -webkit-appearance: none; }`;
+    document.head.appendChild(st);
+  })();
+
+
   /* ---------------- helpers ---------------- */
   const money = (n) => "₹" + Number(n || 0).toLocaleString("en-IN");
 
@@ -135,11 +227,18 @@ const UKDA = (() => {
   });
 
   /* ---------------- signed-in user in the header ---------------- */
+  const USER_ICON = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="3.6"/><path d="M4.6 20.4a7.4 7.4 0 0 1 14.8 0"/></svg>';
+
   function paintAccount() {
     let user = null;
     try { user = JSON.parse(localStorage.getItem("ukda_user") || "null"); } catch (e) {}
+    const text = user && user.name ? user.name.split(" ")[0] : "Sign in";
     document.querySelectorAll("[data-account-link]").forEach(el => {
-      el.textContent = user && user.name ? user.name.split(" ")[0] : "Sign in";
+      // icon HTML se nahi, yahan se lagta hai — isliye sirf store.js update karna padta hai
+      if (!el.querySelector("[data-account-label]")) {
+        el.innerHTML = USER_ICON + '<span data-account-label></span>';
+      }
+      el.querySelector("[data-account-label]").textContent = text;
       el.classList.toggle("signed-in", !!(user && user.name));
     });
   }
