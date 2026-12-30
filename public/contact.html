@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Contact us — UKDA</title>
+  <link rel="icon" href="img/oversized-cotton-tee.jpg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/theme.css?v=3">
+  <link rel="stylesheet" href="assets/store.css?v=3">
+</head>
+<body>
+
+<header class="topnav">
+  <div class="page topnav-inner">
+    <a class="wordmark" href="index.html">UKDA</a>
+    <nav class="topnav-links" data-nav aria-label="Main"></nav>
+    <div class="topnav-actions">
+      <a class="nav-icon" href="wishlist.html" aria-label="Wishlist"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 20.5s-7.5-4.6-7.5-10A4.3 4.3 0 0 1 12 7.6a4.3 4.3 0 0 1 7.5 2.9c0 5.4-7.5 10-7.5 10z"/></svg><span class="wish-count" data-wish-count data-empty="true">0</span></a>
+      <a class="nav-icon" href="account.html" data-account-link>Sign in</a>
+      <a class="cart-btn" href="cart.html" aria-label="Bag"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M5 8h14l-1.1 11.2a1 1 0 0 1-1 .8H7.1a1 1 0 0 1-1-.8L5 8z"/><path d="M9 8V6.5a3 3 0 0 1 6 0V8"/></svg><span class="cart-count" data-cart-count data-empty="true">0</span></a>
+    </div>
+  </div>
+</header>
+
+<main class="page" style="padding:26px 0 60px;max-width:860px">
+  <span class="eyebrow">Support</span>
+  <h1 class="page-title">Contact us</h1>
+  <p class="page-lead">Questions about an order, a size or a return? We usually reply within a day.</p>
+
+  <div class="contact-grid" style="margin-top:22px">
+    <div class="card" style="padding:20px">
+      <h2 class="h2-sm">Email</h2>
+      <p class="policy-p">hello@ukda.in</p>
+      <p style="font-size:.78rem;color:var(--muted-2);margin-top:6px">Replace this with your real email before going live.</p>
+    </div>
+    <div class="card" style="padding:20px">
+      <h2 class="h2-sm">Instagram</h2>
+      <p class="policy-p">@ukda.in</p>
+      <p style="font-size:.78rem;color:var(--muted-2);margin-top:6px">Replace with your real handle.</p>
+    </div>
+    <div class="card" style="padding:20px">
+      <h2 class="h2-sm">Order help</h2>
+      <p class="policy-p">Have an order ID? Track it on the <a href="track.html">Track order</a> page.</p>
+    </div>
+  </div>
+
+  <div class="card" style="padding:22px;margin-top:16px">
+    <h2 class="h2-sm">Send a message</h2>
+    <form id="contactForm" style="display:grid;gap:12px;margin-top:12px">
+      <div class="form-grid">
+        <div><label>Your name</label><input id="ctName" placeholder="Full name" required></div>
+        <div><label>Mobile number</label><input id="ctPhone" inputmode="numeric" maxlength="10" placeholder="10-digit number"></div>
+        <div class="full"><label>Message</label><input id="ctMsg" placeholder="Order ID, size, or your question" required></div>
+      </div>
+      <button class="btn primary" type="submit" style="justify-self:start">Send message</button>
+      <p style="font-size:.76rem;color:var(--muted-2)">This opens your email app with the message filled in.</p>
+    </form>
+  </div>
+</main>
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+  const form = document.getElementById("contactForm");
+  form.addEventListener("submit", (e) => {
+    e.preventDefault();
+    const name = document.getElementById("ctName").value.trim();
+    const phone = document.getElementById("ctPhone").value.trim();
+    const msg = document.getElementById("ctMsg").value.trim();
+    const body = encodeURIComponent("Name: " + name + "\nPhone: " + phone + "\n\n" + msg);
+    window.location.href = "mailto:hello@ukda.in?subject=" + encodeURIComponent("UKDA order help") + "&body=" + body;
+  });
+});
+</script>
+
+<footer class="footer" data-footer></footer>
+<script src="assets/store.js?v=3" defer></script>
+
+</body>
+</html>

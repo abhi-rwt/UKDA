@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Collections — UKDA</title>
+  <link rel="icon" href="img/oversized-cotton-tee.jpg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/theme.css?v=4">
+  <link rel="stylesheet" href="assets/store.css?v=4">
+</head>
+<body>
+
+<header class="topnav">
+  <div class="page topnav-inner">
+    <a class="wordmark" href="index.html">UKDA</a>
+    <nav class="topnav-links" data-nav aria-label="Main"></nav>
+    <div class="topnav-actions">
+      <a class="nav-icon" href="wishlist.html" aria-label="Wishlist"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 20.5s-7.5-4.6-7.5-10A4.3 4.3 0 0 1 12 7.6a4.3 4.3 0 0 1 7.5 2.9c0 5.4-7.5 10-7.5 10z"/></svg><span class="wish-count" data-wish-count data-empty="true">0</span></a>
+      <a class="nav-icon" href="account.html" data-account-link>Sign in</a>
+      <a class="cart-btn" href="cart.html" aria-label="Bag"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M5 8h14l-1.1 11.2a1 1 0 0 1-1 .8H7.1a1 1 0 0 1-1-.8L5 8z"/><path d="M9 8V6.5a3 3 0 0 1 6 0V8"/></svg><span class="cart-count" data-cart-count data-empty="true">0</span></a>
+    </div>
+  </div>
+</header>
+
+<main class="page" style="padding-bottom:60px">
+
+  <div class="collect-head">
+    <span class="eyebrow">Collections</span>
+    <h1 id="collectTitle">Shop by collection</h1>
+    <p>Pick a session — Men, Ladies or Kids — then choose upper, lower or full wear and a type.</p>
+  </div>
+
+  <!-- STEPPER -->
+  <section class="card stepper" id="stepper">
+
+    <div class="step-row" id="rowSession">
+      <div class="step-label"><span class="step-num">1</span> Who is it for?</div>
+      <div class="step-chips" id="chipsSession"></div>
+    </div>
+
+    <div class="step-row locked" id="rowWear">
+      <div class="step-label"><span class="step-num">2</span> What are you looking for?</div>
+      <div class="step-chips" id="chipsWear"></div>
+    </div>
+
+    <div class="step-row locked" id="rowType">
+      <div class="step-label"><span class="step-num">3</span> Type</div>
+      <div class="step-chips" id="chipsType"></div>
+    </div>
+
+  </section>
+
+  <!-- RESULT HEADER -->
+  <div class="collect-summary">
+    <div class="crumbs" id="crumbs"></div>
+    <select id="sortSelect" aria-label="Sort products">
+      <option value="popular">Sort: Best value</option>
+      <option value="price-low">Price: Low to High</option>
+      <option value="price-high">Price: High to Low</option>
+      <option value="new">Newest first</option>
+    </select>
+  </div>
+
+  <div class="product-grid" id="collectGrid"></div>
+
+  <div id="collectEmpty" class="empty-state" style="display:none">
+    <div class="big">🛍️</div>
+    <h3>Nothing here yet</h3>
+    <p>Pick a different session or wear type — new styles are added every week.</p>
+    <button class="btn primary" onclick="resetCollection()">Start over</button>
+  </div>
+
+</main>
+
+<footer class="footer" data-footer></footer>
+<script src="assets/store.js?v=4" defer></script>
+<script>
+const SESSIONS = ["Men", "Ladies", "Kids"];
+const WEARS = ["Upper", "Lower", "Full"];
+const WEAR_LABEL = { Upper: "Upper wear", Lower: "Lower wear", Full: "Full wear" };
+
+let tree = {};
+let allProducts = [];
+let state = { session: null, wear: null, type: null };
+
+document.addEventListener("DOMContentLoaded", async () => {
+  const y = document.getElementById("year"); if (y) y.textContent = new Date().getFullYear();
+
+  const p = new URLSearchParams(location.search);
+  state.session = SESSIONS.includes(p.get("session")) ? p.get("session") : null;
+  state.wear = WEARS.includes(p.get("wear")) ? p.get("wear") : null;
+  state.type = p.get("type") || null;
+
+  document.getElementById("sortSelect").addEventListener("change", renderGrid);
+
+  try {
+    const [t, list] = await Promise.all([UKDA.api("/api/tree"), UKDA.api("/api/products")]);
+    tree = t.tree || {};
+    allProducts = list.products || [];
+  } catch (err) {
+    document.getElementById("collectEmpty").style.display = "block";
+    document.getElementById("collectEmpty").querySelector("p").textContent = "Could not load products. Check the server and refresh.";
+    return;
+  }
+
+  renderStepper();
+  renderGrid();
+});
+
+/* ---------------- counts ---------------- */
+function countFor(sel) {
+  return allProducts.filter(p =>
+    (!sel.session || p.session === sel.session) &&
+    (!sel.wear || p.wear === sel.wear) &&
+    (!sel.type || p.type === sel.type)
+  ).length;
+}
+
+/* ---------------- stepper ---------------- */
+function renderStepper() {
+  // 1. session
+  const cs = document.getElementById("chipsSession");
+  cs.innerHTML = SESSIONS.map(s =>
+    `<button class="step-chip ${state.session === s ? "active" : ""}" data-session="${s}">${s}<small>${countFor({ session: s })}</small></button>`
+  ).join("");
+  cs.onclick = (e) => {
+    const b = e.target.closest(".step-chip"); if (!b) return;
+    state = { session: b.dataset.session, wear: null, type: null };
+    syncUrl(); renderStepper(); renderGrid();
+  };
+
+  // 2. wear
+  const rowWear = document.getElementById("rowWear");
+  rowWear.classList.toggle("locked", !state.session);
+  if (state.session) {
+    const cw = document.getElementById("chipsWear");
+    cw.innerHTML = WEARS.map(w =>
+      `<button class="step-chip ${state.wear === w ? "active" : ""}" data-wear="${w}">${WEAR_LABEL[w]}<small>${countFor({ session: state.session, wear: w })}</small></button>`
+    ).join("");
+    cw.onclick = (e) => {
+      const b = e.target.closest(".step-chip"); if (!b) return;
+      state.wear = b.dataset.wear; state.type = null;
+      syncUrl(); renderStepper(); renderGrid();
+    };
+  }
+
+  // 3. type
+  const rowType = document.getElementById("rowType");
+  rowType.classList.toggle("locked", !state.wear);
+  if (state.wear) {
+    const types = Object.keys(((tree[state.session] || {})[state.wear]) || {}).sort();
+    const ct = document.getElementById("chipsType");
+    ct.innerHTML =
+      `<button class="step-chip ${!state.type ? "active" : ""}" data-type="">All types<small>${countFor({ session: state.session, wear: state.wear })}</small></button>` +
+      types.map(t =>
+        `<button class="step-chip ${state.type === t ? "active" : ""}" data-type="${UKDA.escapeHtml(t)}">${UKDA.escapeHtml(t)}<small>${countFor({ session: state.session, wear: state.wear, type: t })}</small></button>`
+      ).join("");
+    ct.onclick = (e) => {
+      const b = e.target.closest(".step-chip"); if (!b) return;
+      state.type = b.dataset.type || null;
+      syncUrl(); renderStepper(); renderGrid();
+    };
+  }
+
+  // done markers
+  document.getElementById("rowSession").classList.toggle("done", !!state.session);
+  rowWear.classList.toggle("done", !!state.wear);
+  rowType.classList.toggle("done", !!state.type);
+}
+
+function syncUrl() {
+  const q = new URLSearchParams();
+  if (state.session) q.set("session", state.session);
+  if (state.wear) q.set("wear", state.wear);
+  if (state.type) q.set("type", state.type);
+  const url = "collections.html" + (q.toString() ? "?" + q.toString() : "");
+  history.replaceState(null, "", url);
+}
+
+function resetCollection() {
+  state = { session: null, wear: null, type: null };
+  syncUrl(); renderStepper(); renderGrid();
+}
+
+/* ---------------- grid ---------------- */
+function renderGrid() {
+  const rows = allProducts.filter(p =>
+    (!state.session || p.session === state.session) &&
+    (!state.wear || p.wear === state.wear) &&
+    (!state.type || p.type === state.type)
+  );
+
+  const sort = document.getElementById("sortSelect").value;
+  if (sort === "price-low") rows.sort((a, b) => a.price - b.price);
+  else if (sort === "price-high") rows.sort((a, b) => b.price - a.price);
+  else if (sort === "new") rows.sort((a, b) => String(b.createdAt || "").localeCompare(String(a.createdAt || "")));
+  else rows.sort((a, b) => UKDA.discount(b) - UKDA.discount(a));
+
+  const crumbs = [];
+  if (state.session) crumbs.push(state.session);
+  if (state.wear) crumbs.push(WEAR_LABEL[state.wear]);
+  if (state.type) crumbs.push(state.type);
+
+  document.getElementById("collectTitle").textContent = crumbs.length ? crumbs[crumbs.length - 1] : "Shop by collection";
+  document.getElementById("crumbs").innerHTML = crumbs.length
+    ? crumbs.map((c, i) => `<b>${UKDA.escapeHtml(c)}</b>${i < crumbs.length - 1 ? '<span class="sep">›</span>' : ""}`).join("") +
+      `<span class="sep">·</span><span>${rows.length} ${rows.length === 1 ? "product" : "products"}</span>`
+    : `<span>All products</span><span class="sep">·</span><span>${rows.length} products</span>`;
+
+  document.getElementById("collectGrid").innerHTML = rows.map(UKDA.productCard).join("");
+  document.getElementById("collectEmpty").style.display = rows.length ? "none" : "block";
+  document.getElementById("collectGrid").style.display = rows.length ? "" : "none";
+}
+</script>
+</body>
+</html>

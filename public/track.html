@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Track order — UKDA</title>
+  <link rel="icon" href="img/oversized-cotton-tee.jpg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/theme.css?v=3">
+  <link rel="stylesheet" href="assets/store.css?v=3">
+</head>
+<body>
+
+<header class="topnav">
+  <div class="page topnav-inner">
+    <a class="wordmark" href="index.html">UKDA</a>
+    <nav class="topnav-links" data-nav aria-label="Main"></nav>
+    <div class="topnav-actions">
+      <a class="nav-icon" href="wishlist.html" aria-label="Wishlist"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 20.5s-7.5-4.6-7.5-10A4.3 4.3 0 0 1 12 7.6a4.3 4.3 0 0 1 7.5 2.9c0 5.4-7.5 10-7.5 10z"/></svg><span class="wish-count" data-wish-count data-empty="true">0</span></a>
+      <a class="nav-icon" href="account.html" data-account-link>Sign in</a>
+      <a class="cart-btn" href="cart.html" aria-label="Bag"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M5 8h14l-1.1 11.2a1 1 0 0 1-1 .8H7.1a1 1 0 0 1-1-.8L5 8z"/><path d="M9 8V6.5a3 3 0 0 1 6 0V8"/></svg><span class="cart-count" data-cart-count data-empty="true">0</span></a>
+    </div>
+  </div>
+</header>
+
+<main class="page" style="padding:26px 0 60px;max-width:760px">
+  <span class="eyebrow">Order status</span>
+  <h1 class="page-title">Track your order</h1>
+  <p class="page-lead">Enter your order ID (starts with UKDA-) and the phone number used while ordering.</p>
+
+  <form id="trackForm" class="card" style="padding:20px;margin-top:20px;display:grid;gap:12px">
+    <div class="form-grid">
+      <div><label>Order ID</label><input id="trOrderId" placeholder="UKDA-XXXX1234" required></div>
+      <div><label>Phone number</label><input id="trPhone" inputmode="numeric" maxlength="10" placeholder="10-digit number"></div>
+    </div>
+    <button class="btn primary" type="submit" style="justify-self:start">Track order</button>
+  </form>
+
+  <div id="trackResult" style="margin-top:18px"></div>
+</main>
+
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+  const form = document.getElementById("trackForm");
+  const out = document.getElementById("trackResult");
+
+  form.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const id = document.getElementById("trOrderId").value.trim();
+    const phone = document.getElementById("trPhone").value.trim();
+    out.innerHTML = '<div class="skeleton-text" style="width:220px"></div>';
+    try {
+      const res = await UKDA.api("/api/orders/track/" + encodeURIComponent(id) + (phone ? "?phone=" + encodeURIComponent(phone) : ""));
+      const o = res.order;
+      const steps = ["New", "Confirmed", "Packed", "Shipped", "Delivered"];
+      const idx = steps.indexOf(o.status);
+      out.innerHTML = `
+        <div class="track-card card">
+          <div class="track-top">
+            <div><small>Order</small><b>${UKDA.escapeHtml(o.orderId)}</b></div>
+            <span class="status-pill">${UKDA.escapeHtml(o.status)}</span>
+          </div>
+          <div class="track-steps">
+            ${steps.map((s, i) => `<div class="track-step ${i <= idx ? "done" : ""}"><i></i><span>${s}</span></div>`).join("")}
+          </div>
+          ${o.status === "Cancelled" ? '<p class="track-cancel">This order was cancelled.</p>' : ""}
+          <div class="track-items">
+            ${(o.items || []).map(i => `<div class="sum-row"><span>${UKDA.escapeHtml(i.name)} (${UKDA.escapeHtml(i.size)}) × ${i.qty}</span><span>${UKDA.money(i.price * i.qty)}</span></div>`).join("")}
+            <div class="sum-row total"><span>Total (${UKDA.escapeHtml(o.payment)})</span><span>${UKDA.money(o.total)}</span></div>
+          </div>
+        </div>`;
+    } catch (err) {
+      out.innerHTML = `<div class="empty-state" style="padding:22px"><p>${UKDA.escapeHtml(err.message)}</p></div>`;
+    }
+  });
+});
+</script>
+
+<footer class="footer" data-footer></footer>
+<script src="assets/store.js?v=3" defer></script>
+
+</body>
+</html>

@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Wishlist — UKDA</title>
+  <link rel="icon" href="img/oversized-cotton-tee.jpg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/theme.css?v=1">
+  <link rel="stylesheet" href="assets/store.css?v=1">
+</head>
+<body>
+
+<header class="topnav">
+  <div class="page topnav-inner">
+    <a class="wordmark" href="index.html">UKDA</a>
+    <nav class="topnav-links" data-nav aria-label="Main"></nav>
+    <div class="topnav-actions">
+      <a class="nav-icon" href="wishlist.html" aria-label="Wishlist"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 20.5s-7.5-4.6-7.5-10A4.3 4.3 0 0 1 12 7.6a4.3 4.3 0 0 1 7.5 2.9c0 5.4-7.5 10-7.5 10z"/></svg><span class="wish-count" data-wish-count data-empty="true">0</span></a>
+      <a class="nav-icon" href="account.html" data-account-link>Sign in</a>
+      <a class="cart-btn" href="cart.html" aria-label="Bag"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M5 8h14l-1.1 11.2a1 1 0 0 1-1 .8H7.1a1 1 0 0 1-1-.8L5 8z"/><path d="M9 8V6.5a3 3 0 0 1 6 0V8"/></svg><span class="cart-count" data-cart-count data-empty="true">0</span></a>
+    </div>
+  </div>
+</header>
+
+<main class="page" style="padding:26px 0 60px">
+  <div class="section-head" style="margin-bottom:18px">
+    <h2 style="font-size:clamp(1.5rem,2.8vw,2.1rem)">Wishlist</h2>
+    <p id="wishCount" style="color:var(--muted);font-size:.9rem">Loading…</p>
+  </div>
+
+  <div class="wish-grid" id="wishGrid"></div>
+
+  <div id="wishEmpty" class="empty-state" style="display:none">
+    <h3>Your wishlist is empty</h3>
+    <p>Tap the heart on any product to save it here.</p>
+    <a class="btn primary" href="shop.html">Shop all</a>
+  </div>
+</main>
+
+<footer class="footer" data-footer></footer>
+
+<script src="assets/store.js?v=1" defer></script>
+<script>
+document.addEventListener("DOMContentLoaded", async () => {
+  const grid = document.getElementById("wishGrid");
+  const empty = document.getElementById("wishEmpty");
+  const countEl = document.getElementById("wishCount");
+  try {
+    const { products } = await UKDA.api("/api/products");
+    const slugs = UKDA.wishlist.items();
+    const rows = products.filter(p => slugs.includes(p.slug));
+    grid.innerHTML = rows.map(UKDA.productCard).join("");
+    countEl.textContent = rows.length + (rows.length === 1 ? " item" : " items");
+    if (!rows.length) { empty.style.display = "block"; grid.style.display = "none"; }
+  } catch (err) {
+    countEl.textContent = "Could not load your wishlist — check the server.";
+  }
+});
+</script>
+</body>
+</html>
