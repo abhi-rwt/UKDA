@@ -1,4 +1,4 @@
-# UKDA — clothing store
+# UKDA
 
 Full-stack e-commerce storefront for the UKDA clothing brand.
 

@@ -402,5 +402,5 @@ db.init()
   });
 
 app.listen(PORT, () => {
-  console.log(`🛍️  UKDA store running on http://localhost:${PORT}`);
+  console.log(`🛍️  UKDA running on http://localhost:${PORT}`);
 });

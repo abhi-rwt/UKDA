@@ -1,5 +1,5 @@
 {
-  "name": "ukda-store",
+  "name": "ukda",
   "version": "1.0.0",
   "description": "UKDA clothing store — Express + MongoDB",
   "main": "index.js",
