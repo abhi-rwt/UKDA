@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Collections — UKDA</title>
+  <link rel="icon" href="img/oversized-cotton-tee.jpg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/theme.css?v=5">
+  <link rel="stylesheet" href="assets/store.css?v=5">
+</head>
+<body>
+
+<div class="site-top">
+  <div class="announce" aria-hidden="true">
+    <div class="announce-track"><span>Free shipping above ₹999</span><i>✦</i><span>Free size exchange within 7 days</span><i>✦</i><span>Cash on delivery available</span><i>✦</i><span>Full-box returns accepted</span><i>✦</i><span>170+ styles to shop</span><i>✦</i><span>Free shipping above ₹999</span><i>✦</i><span>Free size exchange within 7 days</span><i>✦</i><span>Cash on delivery available</span><i>✦</i><span>Full-box returns accepted</span><i>✦</i><span>170+ styles to shop</span><i>✦</i></div>
+  </div>
+  <header class="topnav">
+    <div class="page topnav-inner">
+      <nav class="topnav-links" data-nav aria-label="Main"></nav>
+      <a class="wordmark" href="index.html">UKDA</a>
+      <div class="topnav-actions">
+        <form class="nav-search" action="shop.html" role="search">
+          <input type="search" name="q" placeholder="Search…" aria-label="Search products">
+          <button type="submit" aria-label="Search"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg></button>
+        </form>
+      <a class="nav-icon" href="wishlist.html" aria-label="Wishlist"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 20.5s-7.5-4.6-7.5-10A4.3 4.3 0 0 1 12 7.6a4.3 4.3 0 0 1 7.5 2.9c0 5.4-7.5 10-7.5 10z"/></svg><span class="wish-count" data-wish-count data-empty="true">0</span></a>
+      <a class="nav-icon" href="account.html" data-account-link>Sign in</a>
+      <a class="cart-btn" href="cart.html" aria-label="Bag"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M5 8h14l-1.1 11.2a1 1 0 0 1-1 .8H7.1a1 1 0 0 1-1-.8L5 8z"/><path d="M9 8V6.5a3 3 0 0 1 6 0V8"/></svg><span class="cart-count" data-cart-count data-empty="true">0</span></a>
+    </div>
+  </div>
+</header>
+</div>
+
+<main class="page" style="padding:24px 0 60px">
+
+  <div class="collect-head">
+    <h1 id="collectTitle">Collections</h1>
+    <p>Use the filters on the left to narrow down by session, wear and type.</p>
+  </div>
+
+  <div class="filter-layout">
+
+    <!-- ============ SIDEBAR FILTER ============ -->
+    <aside class="filters" id="filters">
+      <div class="filters-top">
+        <span>Filters</span>
+        <button type="button" id="clearFilters">Clear all</button>
+      </div>
+
+      <div class="fgroup">
+        <h4>Session</h4>
+        <div id="swSession"></div>
+      </div>
+
+      <div class="fgroup">
+        <h4>Wear</h4>
+        <div id="swWear"></div>
+      </div>
+
+      <div class="fgroup">
+        <h4>Type</h4>
+        <div id="swType"></div>
+      </div>
+    </aside>
+
+    <!-- ============ RESULTS ============ -->
+    <section>
+      <div class="collect-summary">
+        <div class="crumbs" id="crumbs"></div>
+        <select id="sortSelect" aria-label="Sort products">
+          <option value="popular">Sort: Best value</option>
+          <option value="price-low">Price: Low to High</option>
+          <option value="price-high">Price: High to Low</option>
+          <option value="new">Newest first</option>
+        </select>
+      </div>
+
+      <div class="product-grid" id="collectGrid"></div>
+
+      <div id="collectEmpty" class="empty-state" style="display:none">
+        <h3>Nothing matches these filters</h3>
+        <p>Turn off a filter on the left or press Clear all.</p>
+        <button class="btn primary" onclick="resetCollection()">Clear all</button>
+      </div>
+    </section>
+
+  </div>
+</main>
+
+<footer class="footer" data-footer></footer>
+<script src="assets/store.js?v=5" defer></script>
+<script>
+const SESSIONS = ["Men", "Ladies", "Kids"];
+const WEARS = ["Upper", "Lower", "Full"];
+const WEAR_LABEL = { Upper: "Upper wear", Lower: "Lower wear", Full: "Full wear" };
+
+let allProducts = [];
+let state = { session: null, wear: null, type: null };
+
+document.addEventListener("DOMContentLoaded", async () => {
+  const p = new URLSearchParams(location.search);
+  state.session = SESSIONS.includes(p.get("session")) ? p.get("session") : null;
+  state.wear = WEARS.includes(p.get("wear")) ? p.get("wear") : null;
+  state.type = p.get("type") || null;
+
+  document.getElementById("sortSelect").addEventListener("change", renderGrid);
+  document.getElementById("clearFilters").addEventListener("click", resetCollection);
+
+  try {
+    const list = await UKDA.api("api/products");
+    allProducts = list.products || [];
+  } catch (err) {
+    document.getElementById("collectEmpty").style.display = "block";
+    document.getElementById("collectEmpty").querySelector("p").textContent = "Could not load products. Check the server and refresh.";
+    return;
+  }
+
+  renderFilters();
+  renderGrid();
+});
+
+/* ---------------- counts ---------------- */
+function countFor(sel) {
+  return allProducts.filter(p =>
+    (!sel.session || p.session === sel.session) &&
+    (!sel.wear || p.wear === sel.wear) &&
+    (!sel.type || p.type === sel.type)
+  ).length;
+}
+
+function allTypes() {
+  return [...new Set(allProducts.map(p => p.type))].sort();
+}
+
+/* ---------------- sidebar switch rows ---------------- */
+function swRow(group, value, label, count, on) {
+  return `<label class="sw ${on ? "on" : ""}">
+    <span class="sw-label">${UKDA.escapeHtml(label)}</span>
+    <span class="sw-count">${count}</span>
+    <input type="radio" name="${group}" value="${UKDA.escapeHtml(value)}" ${on ? "checked" : ""}>
+    <i class="sw-track"></i>
+  </label>`;
+}
+
+function renderFilters() {
+  // Session
+  const sEl = document.getElementById("swSession");
+  sEl.innerHTML = SESSIONS.map(s => swRow("session", s, s, countFor({ session: s }), state.session === s)).join("");
+  sEl.onclick = (e) => {
+    const label = e.target.closest(".sw"); if (!label) return;
+    const val = label.querySelector("input").value;
+    // clicking an active switch turns it off
+    state.session = state.session === val ? null : val;
+    state.wear = null; state.type = null;
+    syncUrl(); renderFilters(); renderGrid();
+  };
+
+  // Wear
+  const wEl = document.getElementById("swWear");
+  wEl.innerHTML = WEARS.map(w => swRow("wear", w, WEAR_LABEL[w], countFor({ session: state.session, wear: w }), state.wear === w)).join("");
+  wEl.onclick = (e) => {
+    const label = e.target.closest(".sw"); if (!label) return;
+    const val = label.querySelector("input").value;
+    state.wear = state.wear === val ? null : val;
+    state.type = null;
+    syncUrl(); renderFilters(); renderGrid();
+  };
+
+  // Type
+  const tEl = document.getElementById("swType");
+  const types = allTypes();
+  tEl.innerHTML = types.map(t =>
+    swRow("type", t, t, countFor({ session: state.session, wear: state.wear, type: t }), state.type === t)
+  ).join("");
+  tEl.onclick = (e) => {
+    const label = e.target.closest(".sw"); if (!label) return;
+    const val = label.querySelector("input").value;
+    state.type = state.type === val ? null : val;
+    syncUrl(); renderFilters(); renderGrid();
+  };
+}
+
+function syncUrl() {
+  const q = new URLSearchParams();
+  if (state.session) q.set("session", state.session);
+  if (state.wear) q.set("wear", state.wear);
+  if (state.type) q.set("type", state.type);
+  history.replaceState(null, "", "collections.html" + (q.toString() ? "?" + q.toString() : ""));
+}
+
+function resetCollection() {
+  state = { session: null, wear: null, type: null };
+  syncUrl(); renderFilters(); renderGrid();
+}
+
+/* ---------------- grid ---------------- */
+function renderGrid() {
+  const rows = allProducts.filter(p =>
+    (!state.session || p.session === state.session) &&
+    (!state.wear || p.wear === state.wear) &&
+    (!state.type || p.type === state.type)
+  );
+
+  const sort = document.getElementById("sortSelect").value;
+  if (sort === "price-low") rows.sort((a, b) => a.price - b.price);
+  else if (sort === "price-high") rows.sort((a, b) => b.price - a.price);
+  else if (sort === "new") rows.sort((a, b) => String(b.createdAt || "").localeCompare(String(a.createdAt || "")));
+  else rows.sort((a, b) => UKDA.discount(b) - UKDA.discount(a));
+
+  const crumbs = [];
+  if (state.session) crumbs.push(state.session);
+  if (state.wear) crumbs.push(WEAR_LABEL[state.wear]);
+  if (state.type) crumbs.push(state.type);
+
+  document.getElementById("collectTitle").textContent = crumbs.length ? crumbs[crumbs.length - 1] : "Collections";
+  document.getElementById("crumbs").innerHTML = crumbs.length
+    ? crumbs.map((c, i) => `<b>${UKDA.escapeHtml(c)}</b>${i < crumbs.length - 1 ? '<span class="sep">›</span>' : ""}`).join("") +
+      `<span class="sep">·</span><span>${rows.length} ${rows.length === 1 ? "product" : "products"}</span>`
+    : `<span>All products</span><span class="sep">·</span><span>${rows.length} products</span>`;
+
+  document.getElementById("collectGrid").innerHTML = rows.map(UKDA.productCard).join("");
+  document.getElementById("collectEmpty").style.display = rows.length ? "none" : "block";
+  document.getElementById("collectGrid").style.display = rows.length ? "" : "none";
+}
+</script>
+</body>
+</html>

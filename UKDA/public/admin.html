@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin — UKDA</title>
+  <link rel="icon" href="img/oversized-cotton-tee.jpg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/theme.css?v=1">
+  <link rel="stylesheet" href="assets/store.css?v=1">
+</head>
+<body>
+
+<div class="site-top">
+  <div class="announce" aria-hidden="true">
+    <div class="announce-track"><span>Free shipping above ₹999</span><i>✦</i><span>Free size exchange within 7 days</span><i>✦</i><span>Cash on delivery available</span><i>✦</i><span>Full-box returns accepted</span><i>✦</i><span>170+ styles to shop</span><i>✦</i><span>Free shipping above ₹999</span><i>✦</i><span>Free size exchange within 7 days</span><i>✦</i><span>Cash on delivery available</span><i>✦</i><span>Full-box returns accepted</span><i>✦</i><span>170+ styles to shop</span><i>✦</i></div>
+  </div>
+  <header class="topnav">
+    <div class="page topnav-inner">
+      <nav class="topnav-links" data-nav aria-label="Main"></nav>
+      <a class="wordmark" href="index.html">UKDA</a>
+      <div class="topnav-actions">
+        <form class="nav-search" action="shop.html" role="search">
+          <input type="search" name="q" placeholder="Search…" aria-label="Search products">
+          <button type="submit" aria-label="Search"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg></button>
+        </form>
+        <a class="nav-icon" href="wishlist.html" aria-label="Wishlist"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 20.5s-7.5-4.6-7.5-10A4.3 4.3 0 0 1 12 7.6a4.3 4.3 0 0 1 7.5 2.9c0 5.4-7.5 10-7.5 10z"/></svg><span class="wish-count" data-wish-count data-empty="true">0</span></a>
+        <a class="nav-icon" href="account.html" data-account-link>Sign in</a>
+        <a class="cart-btn" href="cart.html" aria-label="Bag"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M5 8h14l-1.1 11.2a1 1 0 0 1-1 .8H7.1a1 1 0 0 1-1-.8L5 8z"/><path d="M9 8V6.5a3 3 0 0 1 6 0V8"/></svg><span class="cart-count" data-cart-count data-empty="true">0</span></a>
+      </div>
+    </div>
+  </header>
+</div>
+
+<!-- LOGIN -->
+<section id="loginView" class="card login-card" style="display:none">
+  <span class="eyebrow">Admin</span>
+  <h2 style="font-size:1.25rem;margin:12px 0 6px">Admin</h2>
+  <p style="color:var(--muted);font-size:.86rem;margin-bottom:16px">Enter the password to manage orders and products.</p>
+  <div class="input-group">
+    <label for="adminPass">Admin password</label>
+    <input type="password" id="adminPass" placeholder="Password">
+  </div>
+  <button class="btn primary block" id="loginBtn">Login</button>
+</section>
+
+<!-- DASHBOARD -->
+<main id="adminView" class="admin-shell" style="display:none">
+  <div class="admin-top">
+    <div>
+      <span class="eyebrow">Admin</span>
+      <h2 style="font-size:1.3rem;margin-top:10px">Dashboard</h2>
+    </div>
+    <div style="display:flex;gap:8px;align-items:center">
+      <div class="admin-tabs">
+        <button class="chip-btn active" id="tabOrders">Orders</button>
+        <button class="chip-btn" id="tabProducts">Products</button>
+      </div>
+      <button class="btn ghost sm" id="logoutBtn">Logout</button>
+    </div>
+  </div>
+
+  <!-- ORDERS -->
+  <section id="ordersPanel" class="card" style="padding:18px;overflow-x:auto">
+    <div class="card-head">
+      <h3>Orders</h3>
+      <small id="ordersMeta">—</small>
+    </div>
+    <div id="ordersList"></div>
+  </section>
+
+  <!-- PRODUCTS -->
+  <section id="productsPanel" class="card" style="padding:18px;display:none;overflow-x:auto">
+    <div class="card-head">
+      <h3>Products</h3>
+      <button class="btn primary sm" id="addProductBtn">+ Add product</button>
+    </div>
+    <div id="productsList"></div>
+  </section>
+</main>
+
+<!-- ADD PRODUCT MODAL -->
+<div id="productModal" class="modal" style="display:none">
+  <div class="modal-box" style="width:min(560px,100%)">
+    <div class="modal-header">
+      <h2>Add product</h2>
+      <button class="close-btn" id="closeProductModal" aria-label="Close">✕</button>
+    </div>
+    <div class="modal-body" style="display:grid;gap:12px">
+      <div class="form-grid">
+        <div class="full"><label>Name</label><input id="npName" placeholder="e.g. Heavy Cotton Hoodie"></div>
+        <div><label>Session</label><select id="npSession"><option>Men</option><option selected>Ladies</option><option>Kids</option></select></div>
+        <div><label>Wear</label><select id="npWear"><option value="Upper">Upper wear</option><option value="Lower">Lower wear</option><option value="Full">Full wear</option></select></div>
+        <div><label>Type</label><input id="npType" placeholder="T-Shirts"></div>
+        <div><label>Price (₹)</label><input id="npPrice" type="number" placeholder="999"></div>
+        <div><label>MRP (₹)</label><input id="npMrp" type="number" placeholder="1499"></div>
+        <div><label>Stock</label><input id="npStock" type="number" value="10"></div>
+        <div class="full"><label>Sizes (comma separated)</label><input id="npSizes" placeholder="S,M,L,XL"></div>
+        <div class="full"><label>Image URL</label><input id="npImage" placeholder="img/oversized-cotton-tee.jpg"></div>
+        <div class="full"><label>Description</label><input id="npDesc" placeholder="Short description"></div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn secondary" id="cancelProduct">Cancel</button>
+      <button class="btn primary" id="saveProduct">Save product</button>
+    </div>
+  </div>
+</div>
+
+<script src="assets/store.js?v=1" defer></script>
+<script>
+const TOKEN_KEY = "ukda_admin_token";
+let token = localStorage.getItem(TOKEN_KEY) || "";
+let orders = [];
+let products = [];
+
+function authHeaders() { return { Authorization: "Bearer " + token }; }
+
+async function adminApi(path, opts = {}) {
+  const res = await fetch(path, {
+    ...opts,
+    headers: { "Content-Type": "application/json", ...authHeaders(), ...(opts.headers || {}) }
+  });
+  const data = await res.json().catch(() => ({}));
+  if (res.status === 401) { logout(); throw new Error("Please login again"); }
+  if (!res.ok || data.ok === false) throw new Error(data.error || "Request failed");
+  return data;
+}
+
+document.addEventListener("DOMContentLoaded", () => {
+  document.getElementById("loginBtn").onclick = login;
+  document.getElementById("adminPass").addEventListener("keydown", e => { if (e.key === "Enter") login(); });
+  document.getElementById("logoutBtn").onclick = logout;
+  document.getElementById("tabOrders").onclick = () => showTab("orders");
+  document.getElementById("tabProducts").onclick = () => showTab("products");
+  document.getElementById("addProductBtn").onclick = openProductModal;
+  document.getElementById("closeProductModal").onclick = closeProductModal;
+  document.getElementById("cancelProduct").onclick = closeProductModal;
+  document.getElementById("saveProduct").onclick = saveNewProduct;
+
+  if (token) openAdmin(); else showLogin();
+});
+
+function showLogin() {
+  document.getElementById("loginView").style.display = "block";
+  document.getElementById("adminView").style.display = "none";
+}
+
+function logout() {
+  token = "";
+  localStorage.removeItem(TOKEN_KEY);
+  showLogin();
+}
+
+async function login() {
+  const password = document.getElementById("adminPass").value;
+  const btn = document.getElementById("loginBtn");
+  btn.disabled = true;
+  try {
+    const res = await UKDA.api("/api/admin/login", { method: "POST", body: JSON.stringify({ password }) });
+    token = res.token;
+    localStorage.setItem(TOKEN_KEY, token);
+    document.getElementById("adminPass").value = "";
+    openAdmin();
+  } catch (err) {
+    UKDA.toast(err.message || "Login failed", "error");
+  }
+  btn.disabled = false;
+}
+
+async function openAdmin() {
+  document.getElementById("loginView").style.display = "none";
+  document.getElementById("adminView").style.display = "grid";
+  await Promise.all([loadOrders(), loadProducts()]);
+}
+
+function showTab(which) {
+  document.getElementById("ordersPanel").style.display = which === "orders" ? "block" : "none";
+  document.getElementById("productsPanel").style.display = which === "products" ? "block" : "none";
+  document.getElementById("tabOrders").classList.toggle("active", which === "orders");
+  document.getElementById("tabProducts").classList.toggle("active", which === "products");
+}
+
+/* ---------------- orders ---------------- */
+async function loadOrders() {
+  try {
+    const res = await adminApi("/api/admin/orders");
+    orders = res.orders || [];
+    renderOrders();
+  } catch (err) {
+    document.getElementById("ordersList").innerHTML = `<div class="empty-state"><p>${UKDA.escapeHtml(err.message)}</p></div>`;
+  }
+}
+
+function renderOrders() {
+  const list = document.getElementById("ordersList");
+  document.getElementById("ordersMeta").textContent = orders.length + " orders";
+
+  if (!orders.length) {
+    list.innerHTML = '<div class="empty-state"><div class="big">📦</div><h3>No orders yet</h3><p>New orders will appear here as soon as a customer places one.</p></div>';
+    return;
+  }
+
+  const statuses = ["New", "Confirmed", "Packed", "Shipped", "Delivered", "Cancelled"];
+
+  list.innerHTML = `<table class="admin-table">
+    <thead><tr><th>Order</th><th>Customer</th><th>Items</th><th>Total</th><th>Payment</th><th>Status</th></tr></thead>
+    <tbody>
+      ${orders.map(o => `
+        <tr>
+          <td>
+            <b>${UKDA.escapeHtml(o.orderId)}</b><br>
+            <small style="color:var(--muted-2)">${new Date(o.createdAt).toLocaleDateString("en-IN", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}</small>
+          </td>
+          <td>
+            ${UKDA.escapeHtml(o.customer.name)}<br>
+            <small>${UKDA.escapeHtml(o.customer.phone)}</small><br>
+            <small class="admin-order-items">${UKDA.escapeHtml(o.customer.address)}, ${UKDA.escapeHtml(o.customer.city)}, ${UKDA.escapeHtml(o.customer.state)} - ${UKDA.escapeHtml(o.customer.pincode)}</small>
+          </td>
+          <td class="admin-order-items">${(o.items || []).map(i => `${UKDA.escapeHtml(i.name)} (${UKDA.escapeHtml(i.size)}) × ${i.qty}`).join("<br>")}</td>
+          <td><b>${UKDA.money(o.total)}</b><br><small style="color:var(--muted-2)">${o.shipping ? "+₹" + o.shipping + " ship" : "free ship"}</small></td>
+          <td><span class="status-pill">${UKDA.escapeHtml(o.payment)}</span></td>
+          <td>
+            <select data-order="${o.id}" class="order-status">
+              ${statuses.map(s => `<option ${s === o.status ? "selected" : ""}>${s}</option>`).join("")}
+            </select>
+          </td>
+        </tr>`).join("")}
+    </tbody>
+  </table>`;
+
+  list.querySelectorAll(".order-status").forEach(sel => {
+    sel.onchange = async () => {
+      try {
+        await adminApi("/api/admin/orders/" + sel.dataset.order, {
+          method: "PATCH",
+          body: JSON.stringify({ status: sel.value })
+        });
+        UKDA.toast("Status updated", "success");
+        const o = orders.find(x => x.id === sel.dataset.order);
+        if (o) o.status = sel.value;
+      } catch (err) {
+        UKDA.toast(err.message, "error");
+      }
+    };
+  });
+}
+
+/* ---------------- products ---------------- */
+async function loadProducts() {
+  try {
+    const res = await adminApi("/api/admin/products");
+    products = res.products || [];
+    renderProducts();
+  } catch (err) {
+    document.getElementById("productsList").innerHTML = `<div class="empty-state"><p>${UKDA.escapeHtml(err.message)}</p></div>`;
+  }
+}
+
+function renderProducts() {
+  const list = document.getElementById("productsList");
+  list.innerHTML = `<table class="admin-table">
+    <thead><tr><th>Product</th><th>Category</th><th>Price ₹</th><th>MRP ₹</th><th>Stock</th><th>Active</th><th></th></tr></thead>
+    <tbody>
+      ${products.map(p => `
+        <tr data-id="${p.id}">
+          <td style="display:flex;gap:8px;align-items:center">
+            <img src="${p.image}" alt="" style="width:38px;height:48px;object-fit:cover;border-radius:6px">
+            <span>${UKDA.escapeHtml(p.name)}</span>
+          </td>
+          <td>${UKDA.escapeHtml(p.category)}</td>
+          <td><input type="number" class="p-price" value="${p.price}"></td>
+          <td><input type="number" class="p-mrp" value="${p.mrp}"></td>
+          <td><input type="number" class="p-stock" value="${p.stock}"></td>
+          <td><input type="checkbox" class="p-active" ${p.active ? "checked" : ""}></td>
+          <td style="display:flex;gap:6px">
+            <button class="btn primary sm p-save">Save</button>
+            <button class="btn ghost sm p-del">Delete</button>
+          </td>
+        </tr>`).join("")}
+    </tbody>
+  </table>`;
+
+  list.querySelectorAll("tr[data-id]").forEach(tr => {
+    const id = tr.dataset.id;
+    tr.querySelector(".p-save").onclick = async () => {
+      try {
+        await adminApi("/api/admin/products/" + id, {
+          method: "PATCH",
+          body: JSON.stringify({
+            price: Number(tr.querySelector(".p-price").value),
+            mrp: Number(tr.querySelector(".p-mrp").value),
+            stock: Number(tr.querySelector(".p-stock").value),
+            active: tr.querySelector(".p-active").checked
+          })
+        });
+        UKDA.toast("Product saved", "success");
+        loadProducts();
+      } catch (err) { UKDA.toast(err.message, "error"); }
+    };
+    tr.querySelector(".p-del").onclick = async () => {
+      if (!confirm("Delete this product?")) return;
+      try {
+        await adminApi("/api/admin/products/" + id, { method: "DELETE" });
+        UKDA.toast("Product deleted", "success");
+        loadProducts();
+      } catch (err) { UKDA.toast(err.message, "error"); }
+    };
+  });
+}
+
+/* ---------------- add product ---------------- */
+function openProductModal() { document.getElementById("productModal").style.display = "flex"; }
+function closeProductModal() { document.getElementById("productModal").style.display = "none"; }
+
+async function saveNewProduct() {
+  const body = {
+    name: document.getElementById("npName").value.trim(),
+    session: document.getElementById("npSession").value,
+    wear: document.getElementById("npWear").value,
+    type: document.getElementById("npType").value.trim() || "T-Shirts",
+    category: document.getElementById("npType").value.trim() || "T-Shirts",
+    price: Number(document.getElementById("npPrice").value),
+    mrp: Number(document.getElementById("npMrp").value) || Number(document.getElementById("npPrice").value),
+    stock: Number(document.getElementById("npStock").value) || 10,
+    sizes: document.getElementById("npSizes").value,
+    image: document.getElementById("npImage").value.trim() || "img/oversized-cotton-tee.jpg",
+    description: document.getElementById("npDesc").value.trim()
+  };
+
+  if (!body.name || !body.price) return UKDA.toast("Name and price are required", "error");
+
+  try {
+    await adminApi("/api/admin/products", { method: "POST", body: JSON.stringify(body) });
+    UKDA.toast("Product added", "success");
+    closeProductModal();
+    ["npName", "npType", "npPrice", "npMrp", "npSizes", "npImage", "npDesc"].forEach(id => document.getElementById(id).value = "");
+    loadProducts();
+  } catch (err) {
+    UKDA.toast(err.message, "error");
+  }
+}
+</script>
+<footer class="footer" data-footer></footer>
+
+</body>
+</html>

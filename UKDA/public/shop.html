@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Shop — UKDA</title>
+  <link rel="icon" href="img/oversized-cotton-tee.jpg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/theme.css?v=1">
+  <link rel="stylesheet" href="assets/store.css?v=1">
+</head>
+<body>
+
+<div class="site-top">
+  <div class="announce" aria-hidden="true">
+    <div class="announce-track"><span>Free shipping above ₹999</span><i>✦</i><span>Free size exchange within 7 days</span><i>✦</i><span>Cash on delivery available</span><i>✦</i><span>Full-box returns accepted</span><i>✦</i><span>170+ styles to shop</span><i>✦</i><span>Free shipping above ₹999</span><i>✦</i><span>Free size exchange within 7 days</span><i>✦</i><span>Cash on delivery available</span><i>✦</i><span>Full-box returns accepted</span><i>✦</i><span>170+ styles to shop</span><i>✦</i></div>
+  </div>
+  <header class="topnav">
+    <div class="page topnav-inner">
+      <nav class="topnav-links" data-nav aria-label="Main"></nav>
+      <a class="wordmark" href="index.html">UKDA</a>
+      <div class="topnav-actions">
+        <form class="nav-search" action="shop.html" role="search">
+          <input type="search" name="q" placeholder="Search…" aria-label="Search products">
+          <button type="submit" aria-label="Search"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg></button>
+        </form>
+      <a class="nav-icon" href="wishlist.html" aria-label="Wishlist"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 20.5s-7.5-4.6-7.5-10A4.3 4.3 0 0 1 12 7.6a4.3 4.3 0 0 1 7.5 2.9c0 5.4-7.5 10-7.5 10z"/></svg><span class="wish-count" data-wish-count data-empty="true">0</span></a>
+      <a class="nav-icon" href="account.html" data-account-link>Sign in</a>
+      <a class="cart-btn" href="cart.html" aria-label="Bag"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M5 8h14l-1.1 11.2a1 1 0 0 1-1 .8H7.1a1 1 0 0 1-1-.8L5 8z"/><path d="M9 8V6.5a3 3 0 0 1 6 0V8"/></svg><span class="cart-count" data-cart-count data-empty="true">0</span></a>
+    </div>
+  </div>
+</header>
+</div>
+
+<main class="page" style="padding:26px 0 50px">
+
+  <div class="section-head" style="margin-bottom:18px">
+    <span class="eyebrow">Shop</span>
+    <h2 id="shopTitle" style="font-size:clamp(1.5rem,2.8vw,2.1rem)">All products</h2>
+    <p id="shopCount" style="color:var(--muted);font-size:.9rem">Loading…</p>
+  </div>
+
+  <div class="shop-bar">
+    <div class="chips" id="categoryChips" role="tablist" aria-label="Categories"></div>
+    <div class="grow"></div>
+    <input type="search" id="searchInput" placeholder="Search products…" aria-label="Search products">
+    <select id="sortSelect" aria-label="Sort products">
+      <option value="popular">Sort: Best value</option>
+      <option value="price-low">Price: Low to High</option>
+      <option value="price-high">Price: High to Low</option>
+      <option value="new">Newest first</option>
+    </select>
+  </div>
+
+  <div class="product-grid" id="shopGrid"></div>
+
+  <div id="shopEmpty" class="empty-state" style="display:none;margin-top:10px">
+    <div class="big">🔍</div>
+    <h3>No products found</h3>
+    <p>Try a different search or switch the type filter back to All.</p>
+    <button class="btn primary" onclick="resetFilters()">Reset filters</button>
+  </div>
+</main>
+
+<footer class="footer" data-footer></footer>
+<script src="assets/store.js?v=1" defer></script>
+<script>
+let allProducts = [];
+let currentCategory = "All";
+
+document.addEventListener("DOMContentLoaded", async () => {
+  const _y = document.getElementById("year"); if (_y) _y.textContent = new Date().getFullYear();
+
+  const params = new URLSearchParams(location.search);
+  currentCategory = params.get("category") || "All";
+
+  const searchInput = document.getElementById("searchInput");
+  const qFromUrl = params.get("q");
+  if (qFromUrl) searchInput.value = qFromUrl;
+  const sortSelect = document.getElementById("sortSelect");
+
+  searchInput.addEventListener("input", debounce(render, 180));
+  sortSelect.addEventListener("change", render);
+
+  try {
+    const { products } = await UKDA.api("/api/products");
+    allProducts = products;
+  } catch (err) {
+    console.error(err);
+    document.getElementById("shopCount").textContent = "Could not load products — check the server.";
+    return;
+  }
+
+  const cats = ["All", ...new Set(allProducts.map(p => p.category))];
+  document.getElementById("categoryChips").innerHTML = cats.map(c =>
+    `<button class="chip-btn ${c === currentCategory ? "active" : ""}" data-cat="${UKDA.escapeHtml(c)}">${UKDA.escapeHtml(c)}</button>`
+  ).join("");
+
+  document.getElementById("categoryChips").addEventListener("click", (e) => {
+    const btn = e.target.closest(".chip-btn");
+    if (!btn) return;
+    currentCategory = btn.dataset.cat;
+    document.querySelectorAll("#categoryChips .chip-btn").forEach(b => b.classList.toggle("active", b === btn));
+    render();
+  });
+
+  render();
+});
+
+function debounce(fn, ms) {
+  let t;
+  return (...a) => { clearTimeout(t); t = setTimeout(() => fn(...a), ms); };
+}
+
+function resetFilters() {
+  currentCategory = "All";
+  document.getElementById("searchInput").value = "";
+  document.getElementById("sortSelect").value = "popular";
+  document.querySelectorAll("#categoryChips .chip-btn").forEach(b => b.classList.toggle("active", b.dataset.cat === "All"));
+  render();
+}
+
+function render() {
+  const q = document.getElementById("searchInput").value.trim().toLowerCase();
+  const sort = document.getElementById("sortSelect").value;
+
+  let rows = allProducts.filter(p => {
+    if (currentCategory !== "All" && p.category !== currentCategory) return false;
+    if (q && !((p.name + " " + p.category + " " + p.description).toLowerCase().includes(q))) return false;
+    return true;
+  });
+
+  if (sort === "price-low") rows.sort((a, b) => a.price - b.price);
+  else if (sort === "price-high") rows.sort((a, b) => b.price - a.price);
+  else if (sort === "new") rows.sort((a, b) => String(b.createdAt || "").localeCompare(String(a.createdAt || "")));
+  else rows.sort((a, b) => UKDA.discount(b) - UKDA.discount(a));
+
+  document.getElementById("shopTitle").textContent = currentCategory === "All" ? "All products" : currentCategory;
+  document.getElementById("shopCount").textContent = rows.length + (rows.length === 1 ? " product" : " products");
+  document.getElementById("shopGrid").innerHTML = rows.map(UKDA.productCard).join("");
+  document.getElementById("shopEmpty").style.display = rows.length ? "none" : "block";
+  document.getElementById("shopGrid").style.display = rows.length ? "" : "none";
+}
+</script>
+</body>
+</html>

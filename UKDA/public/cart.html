@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Your bag — UKDA</title>
+  <link rel="icon" href="img/oversized-cotton-tee.jpg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/theme.css?v=1">
+  <link rel="stylesheet" href="assets/store.css?v=1">
+</head>
+<body>
+
+<div class="site-top">
+  <div class="announce" aria-hidden="true">
+    <div class="announce-track"><span>Free shipping above ₹999</span><i>✦</i><span>Free size exchange within 7 days</span><i>✦</i><span>Cash on delivery available</span><i>✦</i><span>Full-box returns accepted</span><i>✦</i><span>170+ styles to shop</span><i>✦</i><span>Free shipping above ₹999</span><i>✦</i><span>Free size exchange within 7 days</span><i>✦</i><span>Cash on delivery available</span><i>✦</i><span>Full-box returns accepted</span><i>✦</i><span>170+ styles to shop</span><i>✦</i></div>
+  </div>
+  <header class="topnav">
+    <div class="page topnav-inner">
+      <nav class="topnav-links" data-nav aria-label="Main"></nav>
+      <a class="wordmark" href="index.html">UKDA</a>
+      <div class="topnav-actions">
+        <form class="nav-search" action="shop.html" role="search">
+          <input type="search" name="q" placeholder="Search…" aria-label="Search products">
+          <button type="submit" aria-label="Search"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg></button>
+        </form>
+        <a class="nav-icon" href="wishlist.html" aria-label="Wishlist"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 20.5s-7.5-4.6-7.5-10A4.3 4.3 0 0 1 12 7.6a4.3 4.3 0 0 1 7.5 2.9c0 5.4-7.5 10-7.5 10z"/></svg><span class="wish-count" data-wish-count data-empty="true">0</span></a>
+        <a class="nav-icon" href="account.html" data-account-link>Sign in</a>
+        <a class="cart-btn" href="cart.html" aria-label="Bag"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M5 8h14l-1.1 11.2a1 1 0 0 1-1 .8H7.1a1 1 0 0 1-1-.8L5 8z"/><path d="M9 8V6.5a3 3 0 0 1 6 0V8"/></svg><span class="cart-count" data-cart-count data-empty="true">0</span></a>
+      </div>
+    </div>
+  </header>
+</div>
+
+<main class="page" style="padding:24px 0 60px">
+
+  <div class="section-head" style="margin-bottom:18px">
+    <span class="eyebrow">Checkout</span>
+    <h2 style="font-size:clamp(1.4rem,2.6vw,2rem)">Your bag</h2>
+  </div>
+
+  <!-- ORDER SUCCESS -->
+  <section id="successCard" class="card success-card" style="display:none">
+    <div class="success-tick">✓</div>
+    <h2>Order placed!</h2>
+    <p>We will call or message you shortly to confirm your order.</p>
+    <div class="order-code" id="orderCode">UKDA-0000</div>
+    <div class="success-list" id="successList"></div>
+    <a class="btn primary" href="shop.html">Continue shopping</a>
+  </section>
+
+  <!-- CART + FORM -->
+  <div id="checkoutWrap" class="cart-grid">
+    <div>
+      <div id="cartItems"></div>
+
+      <div id="cartEmpty" class="empty-state" style="display:none">
+        <div class="big">🛍️</div>
+        <h3>Your bag is empty</h3>
+        <p>Add something you like — tees, denim, sarees, everything is here.</p>
+        <a class="btn primary" href="shop.html">Start shopping</a>
+      </div>
+
+      <section id="checkoutForm" class="card" style="padding:20px;display:none;margin-top:16px">
+        <h3 style="font-size:1.02rem;margin-bottom:14px">Delivery details</h3>
+        <div class="form-grid">
+          <div>
+            <label for="cName">Full name</label>
+            <input id="cName" autocomplete="name" placeholder="Your name">
+          </div>
+          <div>
+            <label for="cPhone">Mobile number</label>
+            <input id="cPhone" inputmode="numeric" maxlength="10" placeholder="10-digit number">
+          </div>
+          <div class="full">
+            <label for="cAddress">Full address</label>
+            <input id="cAddress" autocomplete="street-address" placeholder="House no, street, area, landmark">
+          </div>
+          <div>
+            <label for="cCity">City</label>
+            <input id="cCity" autocomplete="address-level2" placeholder="City">
+          </div>
+          <div>
+            <label for="cState">State</label>
+            <input id="cState" autocomplete="address-level1" placeholder="State">
+          </div>
+          <div>
+            <label for="cPincode">Pincode</label>
+            <input id="cPincode" inputmode="numeric" maxlength="6" placeholder="6-digit pincode">
+          </div>
+        </div>
+
+        <div class="pd-block" style="margin-top:16px">
+          <span class="pd-label">Payment</span>
+          <div class="pay-row">
+            <label class="pay-opt">
+              <input type="radio" name="payment" value="COD" checked>
+              <span><b>Cash on delivery</b><small>Pay when the box reaches you.</small></span>
+            </label>
+            <label class="pay-opt">
+              <input type="radio" name="payment" value="UPI">
+              <span><b>UPI</b><small>We share a UPI link on WhatsApp after confirmation.</small></span>
+            </label>
+            <label class="pay-opt" id="onlineOpt" style="display:none">
+              <input type="radio" name="payment" value="ONLINE">
+              <span><b>Pay online</b><small>UPI / Card / Netbanking via Razorpay — secure payment.</small></span>
+            </label>
+          </div>
+        </div>
+
+        <button class="btn primary block lg" id="placeBtn" style="margin-top:16px">Place order</button>
+        <p style="margin-top:10px;font-size:.76rem;color:var(--muted-2);text-align:center">
+          Stock is reserved as soon as you place the order. Call us to cancel.
+        </p>
+      </section>
+    </div>
+
+    <!-- SUMMARY -->
+    <aside id="summaryCard" class="card summary">
+      <h3>Order summary</h3>
+      <div id="summaryRows"></div>
+      <div class="sum-row total"><span>Total</span><span id="sumTotal">₹0</span></div>
+      <p id="freeHint" style="font-size:.76rem;color:var(--muted);margin-top:8px"></p>
+    </aside>
+  </div>
+</main>
+
+<footer class="footer" data-footer></footer>
+<script src="assets/store.js?v=1" defer></script>
+<script>
+const SHIP = { freeShipAbove: 999, shippingFee: 79 };
+let shipping = SHIP;
+
+document.addEventListener("DOMContentLoaded", async () => {
+  const _y = document.getElementById("year"); if (_y) _y.textContent = new Date().getFullYear();
+
+  try {
+    const cfg = await UKDA.api("/api/config");
+    shipping = cfg;
+    if (cfg.razorpayKey) {
+      const opt = document.getElementById("onlineOpt");
+      if (opt) opt.style.display = "flex";
+      if (!document.querySelector('script[data-razorpay]')) {
+        const sc = document.createElement("script");
+        sc.src = "https://checkout.razorpay.com/v1/checkout.js";
+        sc.setAttribute("data-razorpay", "1");
+        document.head.appendChild(sc);
+      }
+    }
+  } catch (e) { /* defaults */ }
+
+  renderCart();
+  document.getElementById("placeBtn").addEventListener("click", placeOrder);
+});
+
+function renderCart() {
+  const items = UKDA.cart.items();
+  const wrap = document.getElementById("cartItems");
+  const empty = document.getElementById("cartEmpty");
+  const form = document.getElementById("checkoutForm");
+  const summary = document.getElementById("summaryCard");
+
+  if (!items.length) {
+    wrap.innerHTML = "";
+    empty.style.display = "block";
+    form.style.display = "none";
+    summary.style.display = "none";
+    return;
+  }
+
+  empty.style.display = "none";
+  form.style.display = "block";
+  summary.style.display = "block";
+
+  wrap.innerHTML = items.map(it => `
+    <div class="cart-item" data-slug="${UKDA.escapeHtml(it.slug)}" data-size="${UKDA.escapeHtml(it.size)}">
+      <img src="${it.image}" alt="${UKDA.escapeHtml(it.name)}">
+      <div>
+        <h4>${UKDA.escapeHtml(it.name)}</h4>
+        <small>Size: ${UKDA.escapeHtml(it.size)} · ${UKDA.money(it.price)}</small>
+        <div class="qty-row">
+          <button type="button" class="ci-minus" aria-label="Decrease">−</button>
+          <span>${it.qty}</span>
+          <button type="button" class="ci-plus" aria-label="Increase">+</button>
+        </div>
+      </div>
+      <div class="ci-right">
+        <span class="ci-price">${UKDA.money(it.price * it.qty)}</span>
+        <button type="button" class="ci-remove">Remove</button>
+      </div>
+    </div>
+  `).join("");
+
+  wrap.querySelectorAll(".cart-item").forEach(row => {
+    const slug = row.dataset.slug;
+    const size = row.dataset.size;
+    const item = items.find(i => i.slug === slug && i.size === size);
+
+    row.querySelector(".ci-minus").onclick = () => { UKDA.cart.setQty(slug, size, item.qty - 1); renderCart(); };
+    row.querySelector(".ci-plus").onclick = () => { UKDA.cart.setQty(slug, size, item.qty + 1); renderCart(); };
+    row.querySelector(".ci-remove").onclick = () => { UKDA.cart.remove(slug, size); renderCart(); };
+  });
+
+  const subtotal = UKDA.cart.subtotal();
+  const ship = subtotal >= shipping.freeShipAbove ? 0 : shipping.shippingFee;
+  const total = subtotal + ship;
+
+  document.getElementById("summaryRows").innerHTML = `
+    <div class="sum-row"><span>Subtotal (${UKDA.cart.count()} items)</span><span>${UKDA.money(subtotal)}</span></div>
+    <div class="sum-row"><span>Shipping</span><span class="${ship === 0 ? "sum-free" : ""}">${ship === 0 ? "Free" : UKDA.money(ship)}</span></div>
+  `;
+  document.getElementById("sumTotal").textContent = UKDA.money(total);
+  document.getElementById("freeHint").textContent = ship === 0
+    ? "You got free shipping."
+    : `Add ₹${shipping.freeShipAbove - subtotal} more for free shipping.`;
+}
+
+async function placeOrder() {
+  const btn = document.getElementById("placeBtn");
+  const items = UKDA.cart.items();
+  if (!items.length) return;
+
+  const customer = {
+    name: document.getElementById("cName").value.trim(),
+    phone: document.getElementById("cPhone").value.replace(/\D/g, ""),
+    address: document.getElementById("cAddress").value.trim(),
+    city: document.getElementById("cCity").value.trim(),
+    state: document.getElementById("cState").value.trim(),
+    pincode: document.getElementById("cPincode").value.replace(/\D/g, "")
+  };
+  const payment = document.querySelector('input[name="payment"]:checked').value;
+
+  btn.disabled = true;
+  const original = btn.textContent;
+
+  try {
+    // online payment (Razorpay) — sirf tab jab keys configured hon
+    if (payment === "ONLINE") {
+      btn.textContent = "Opening payment…";
+      const subtotal = UKDA.cart.subtotal();
+      const ship = subtotal >= shipping.freeShipAbove ? 0 : shipping.shippingFee;
+      const amount = subtotal + ship;
+
+      const payOrder = await UKDA.api("/api/payment/create-order", {
+        method: "POST",
+        body: JSON.stringify({ amount })
+      });
+
+      await new Promise((resolve, reject) => {
+        if (!window.Razorpay) return reject(new Error("Payment window load nahi hui"));
+        const rzp = new window.Razorpay({
+          key: payOrder.key,
+          amount: payOrder.amount,
+          currency: "INR",
+          name: "UKDA",
+          description: "Order payment",
+          order_id: payOrder.orderId,
+          handler: async (resp) => {
+            try {
+              await UKDA.api("/api/payment/verify", { method: "POST", body: JSON.stringify(resp) });
+              resolve();
+            } catch (e) { reject(e); }
+          },
+          modal: { ondismiss: () => reject(new Error("Payment cancelled")) }
+        });
+        rzp.open();
+      });
+    }
+
+    btn.textContent = "Placing order…";
+    const res = await UKDA.api("/api/orders", {
+      method: "POST",
+      body: JSON.stringify({
+        customer,
+        payment,
+        items: items.map(i => ({ slug: i.slug, size: i.size, qty: i.qty }))
+      })
+    });
+
+    UKDA.cart.clear();
+
+    document.getElementById("checkoutWrap").style.display = "none";
+    document.getElementById("successCard").style.display = "block";
+    document.getElementById("orderCode").textContent = res.orderId;
+
+    document.getElementById("successList").innerHTML = items.map(i =>
+      `<div class="sum-row"><span>${UKDA.escapeHtml(i.name)} · ${UKDA.escapeHtml(i.size)} × ${i.qty}</span><span>${UKDA.money(i.price * i.qty)}</span></div>`
+    ).join("") + `<div class="sum-row total"><span>Paid (${payment})</span><span>${UKDA.money(res.total)}</span></div>`;
+
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  } catch (err) {
+    UKDA.toast(err.message || "Could not place the order", "error");
+    btn.disabled = false;
+    btn.textContent = original;
+  }
+}
+</script>
+</body>
+</html>

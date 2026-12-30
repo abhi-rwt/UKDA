@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sign in — UKDA</title>
+  <link rel="icon" href="img/oversized-cotton-tee.jpg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/theme.css?v=1">
+  <link rel="stylesheet" href="assets/store.css?v=1">
+</head>
+<body>
+
+<div class="site-top">
+  <div class="announce" aria-hidden="true">
+    <div class="announce-track"><span>Free shipping above ₹999</span><i>✦</i><span>Free size exchange within 7 days</span><i>✦</i><span>Cash on delivery available</span><i>✦</i><span>Full-box returns accepted</span><i>✦</i><span>170+ styles to shop</span><i>✦</i><span>Free shipping above ₹999</span><i>✦</i><span>Free size exchange within 7 days</span><i>✦</i><span>Cash on delivery available</span><i>✦</i><span>Full-box returns accepted</span><i>✦</i><span>170+ styles to shop</span><i>✦</i></div>
+  </div>
+  <header class="topnav">
+    <div class="page topnav-inner">
+      <nav class="topnav-links" data-nav aria-label="Main"></nav>
+      <a class="wordmark" href="index.html">UKDA</a>
+      <div class="topnav-actions">
+        <form class="nav-search" action="shop.html" role="search">
+          <input type="search" name="q" placeholder="Search…" aria-label="Search products">
+          <button type="submit" aria-label="Search"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg></button>
+        </form>
+      <a class="nav-icon" href="wishlist.html" aria-label="Wishlist"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 20.5s-7.5-4.6-7.5-10A4.3 4.3 0 0 1 12 7.6a4.3 4.3 0 0 1 7.5 2.9c0 5.4-7.5 10-7.5 10z"/></svg><span class="wish-count" data-wish-count data-empty="true">0</span></a>
+      <a class="nav-icon" href="account.html" data-account-link>Sign in</a>
+      <a class="cart-btn" href="cart.html" aria-label="Bag"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M5 8h14l-1.1 11.2a1 1 0 0 1-1 .8H7.1a1 1 0 0 1-1-.8L5 8z"/><path d="M9 8V6.5a3 3 0 0 1 6 0V8"/></svg><span class="cart-count" data-cart-count data-empty="true">0</span></a>
+    </div>
+  </div>
+</header>
+</div>
+
+<main class="page" style="padding:26px 0 60px">
+  <div class="auth-card" id="authCard">
+    <div id="authForm">
+      <h1 id="authTitle">Sign in</h1>
+      <p class="sub" id="authSub">Welcome back. Sign in to your UKDA account.</p>
+
+      <div id="nameWrap" style="display:none">
+        <label>Full name</label>
+        <input id="acName" autocomplete="name" placeholder="Your name">
+      </div>
+      <div id="phoneWrap" style="display:none">
+        <label>Mobile number (optional)</label>
+        <input id="acPhone" inputmode="numeric" maxlength="10" placeholder="10-digit number">
+      </div>
+
+      <label>Email</label>
+      <input id="acEmail" type="email" autocomplete="email" placeholder="you@email.com">
+
+      <label>Password</label>
+      <input id="acPassword" type="password" autocomplete="current-password" placeholder="At least 6 characters">
+
+      <div class="auth-msg" id="authMsg"></div>
+      <button class="btn primary" id="authSubmit" type="button">Sign in</button>
+
+      <p class="auth-switch" id="authSwitch">
+        New here? <a href="#" id="switchLink">Create an account</a>
+      </p>
+    </div>
+
+    <div id="accountView" style="display:none">
+      <h1>My account</h1>
+      <p class="sub">Signed in</p>
+      <div class="account-row"><span>Name</span><b id="uName"></b></div>
+      <div class="account-row"><span>Email</span><b id="uEmail"></b></div>
+      <div class="account-row"><span>Mobile</span><b id="uPhone"></b></div>
+      <a class="btn primary" href="shop.html" style="margin-top:18px;display:block;text-align:center">Continue shopping</a>
+      <button class="btn ghost logout-btn" id="logoutBtn" type="button" style="width:100%">Sign out</button>
+    </div>
+  </div>
+</main>
+
+<footer class="footer" data-footer></footer>
+
+<script src="assets/store.js?v=1" defer></script>
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+  const formWrap = document.getElementById("authForm");
+  const viewWrap = document.getElementById("accountView");
+  const title = document.getElementById("authTitle");
+  const sub = document.getElementById("authSub");
+  const msg = document.getElementById("authMsg");
+  const submit = document.getElementById("authSubmit");
+  const switchLink = document.getElementById("switchLink");
+  const nameWrap = document.getElementById("nameWrap");
+  const phoneWrap = document.getElementById("phoneWrap");
+  let mode = "login";
+
+  function showAccount(user) {
+    formWrap.style.display = "none";
+    viewWrap.style.display = "block";
+    document.getElementById("uName").textContent = user.name || "—";
+    document.getElementById("uEmail").textContent = user.email || "—";
+    document.getElementById("uPhone").textContent = user.phone || "—";
+    UKDA.paintAccount();
+  }
+
+  function setMode(m) {
+    mode = m;
+    msg.textContent = ""; msg.className = "auth-msg";
+    if (m === "signup") {
+      title.textContent = "Create account";
+      sub.textContent = "Sign up to save your wishlist and orders.";
+      nameWrap.style.display = "block"; phoneWrap.style.display = "block";
+      submit.textContent = "Create account";
+      document.getElementById("authSwitch").innerHTML = 'Already have an account? <a href="#" id="switchLink">Sign in</a>';
+    } else {
+      title.textContent = "Sign in";
+      sub.textContent = "Welcome back. Sign in to your UKDA account.";
+      nameWrap.style.display = "none"; phoneWrap.style.display = "none";
+      submit.textContent = "Sign in";
+      document.getElementById("authSwitch").innerHTML = 'New here? <a href="#" id="switchLink">Create an account</a>';
+    }
+    document.getElementById("switchLink").addEventListener("click", (e) => { e.preventDefault(); setMode(mode === "login" ? "signup" : "login"); });
+  }
+
+  document.getElementById("switchLink").addEventListener("click", (e) => { e.preventDefault(); setMode("signup"); });
+
+  // already signed in?
+  const token = localStorage.getItem("ukda_token");
+  const saved = JSON.parse(localStorage.getItem("ukda_user") || "null");
+  if (token && saved) {
+    UKDA.api("/api/auth/me", { headers: { Authorization: "Bearer " + token } })
+      .then(d => showAccount(d.user))
+      .catch(() => { localStorage.removeItem("ukda_token"); localStorage.removeItem("ukda_user"); setMode("login"); });
+  } else {
+    setMode("login");
+  }
+
+  submit.addEventListener("click", async () => {
+    msg.textContent = ""; msg.className = "auth-msg";
+    const email = document.getElementById("acEmail").value.trim();
+    const password = document.getElementById("acPassword").value;
+    try {
+      let d;
+      if (mode === "signup") {
+        d = await UKDA.api("/api/auth/register", {
+          method: "POST",
+          body: JSON.stringify({
+            name: document.getElementById("acName").value.trim(),
+            phone: document.getElementById("acPhone").value.trim(),
+            email, password
+          })
+        });
+      } else {
+        d = await UKDA.api("/api/auth/login", { method: "POST", body: JSON.stringify({ email, password }) });
+      }
+      localStorage.setItem("ukda_token", d.token);
+      localStorage.setItem("ukda_user", JSON.stringify(d.user));
+      UKDA.toast(mode === "signup" ? "Account created" : "Signed in", "success");
+      showAccount(d.user);
+    } catch (err) {
+      msg.textContent = err.message || "Something went wrong";
+      msg.className = "auth-msg err";
+    }
+  });
+
+  document.getElementById("logoutBtn").addEventListener("click", () => {
+    localStorage.removeItem("ukda_token");
+    localStorage.removeItem("ukda_user");
+    viewWrap.style.display = "none";
+    formWrap.style.display = "block";
+    setMode("login");
+    UKDA.paintAccount();
+    UKDA.toast("Signed out", "info");
+  });
+});
+</script>
+</body>
+</html>
