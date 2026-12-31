@@ -64,6 +64,25 @@
         <h4>Type</h4>
         <div id="swType"></div>
       </div>
+
+      <div class="fgroup">
+        <h4>Price</h4>
+        <div class="price-range">
+          <input type="number" id="priceMin" placeholder="Min ₹" inputmode="numeric">
+          <span>–</span>
+          <input type="number" id="priceMax" placeholder="Max ₹" inputmode="numeric">
+        </div>
+        <div class="price-quick">
+          <button type="button" data-min="0" data-max="399">Under ₹399</button>
+          <button type="button" data-min="400" data-max="799">₹400–799</button>
+          <button type="button" data-min="800" data-max="">₹800+</button>
+        </div>
+      </div>
+
+      <div class="fgroup">
+        <h4>Size</h4>
+        <div class="size-filter" id="sizeFilter"></div>
+      </div>
     </aside>
 
     <!-- ============ RESULTS ============ -->
@@ -98,7 +117,7 @@ const WEARS = ["Upper", "Lower", "Full"];
 const WEAR_LABEL = { Upper: "Upper wear", Lower: "Lower wear", Full: "Full wear" };
 
 let allProducts = [];
-let state = { session: null, wear: null, type: null };
+let state = { session: null, wear: null, type: null, min: null, max: null, size: null };
 
 document.addEventListener("DOMContentLoaded", async () => {
   const p = new URLSearchParams(location.search);
@@ -108,6 +127,23 @@ document.addEventListener("DOMContentLoaded", async () => {
 
   document.getElementById("sortSelect").addEventListener("change", renderGrid);
   document.getElementById("clearFilters").addEventListener("click", resetCollection);
+
+  // price
+  const pMin = document.getElementById("priceMin"), pMax = document.getElementById("priceMax");
+  const onPrice = () => {
+    state.min = pMin.value ? Number(pMin.value) : null;
+    state.max = pMax.value ? Number(pMax.value) : null;
+    syncUrl(); renderGrid();
+  };
+  pMin.addEventListener("input", onPrice);
+  pMax.addEventListener("input", onPrice);
+  document.querySelectorAll(".price-quick button").forEach(b => {
+    b.addEventListener("click", () => {
+      pMin.value = b.dataset.min === "0" ? "" : b.dataset.min;
+      pMax.value = b.dataset.max || "";
+      onPrice();
+    });
+  });
 
   try {
     const list = await UKDA.api("api/products");
@@ -119,6 +155,7 @@ document.addEventListener("DOMContentLoaded", async () => {
   }
 
   renderFilters();
+  renderSizes();
   renderGrid();
 });
 
@@ -129,6 +166,30 @@ function countFor(sel) {
     (!sel.wear || p.wear === sel.wear) &&
     (!sel.type || p.type === sel.type)
   ).length;
+}
+
+function allSizes() {
+  const set = new Set();
+  allProducts.forEach(p => (p.sizes || []).forEach(s => set.add(s)));
+  const order = ["XS", "S", "M", "L", "XL", "XXL"];
+  return [...set].sort((a, b) => {
+    const ia = order.indexOf(a), ib = order.indexOf(b);
+    if (ia !== -1 || ib !== -1) return (ia === -1 ? 99 : ia) - (ib === -1 ? 99 : ib);
+    return a.localeCompare(b, undefined, { numeric: true });
+  });
+}
+
+function renderSizes() {
+  const el = document.getElementById("sizeFilter");
+  if (!el) return;
+  el.innerHTML = allSizes().map(s =>
+    `<button type="button" class="size-chip ${state.size === s ? "active" : ""}" data-size="${UKDA.escapeHtml(s)}">${UKDA.escapeHtml(s)}</button>`
+  ).join("");
+  el.onclick = (e) => {
+    const b = e.target.closest(".size-chip"); if (!b) return;
+    state.size = state.size === b.dataset.size ? null : b.dataset.size;
+    syncUrl(); renderSizes(); renderGrid();
+  };
 }
 
 function allTypes() {
@@ -192,8 +253,10 @@ function syncUrl() {
 }
 
 function resetCollection() {
-  state = { session: null, wear: null, type: null };
-  syncUrl(); renderFilters(); renderGrid();
+  state = { session: null, wear: null, type: null, min: null, max: null, size: null };
+  const pMin = document.getElementById("priceMin"), pMax = document.getElementById("priceMax");
+  if (pMin) pMin.value = ""; if (pMax) pMax.value = "";
+  syncUrl(); renderFilters(); renderSizes(); renderGrid();
 }
 
 /* ---------------- grid ---------------- */
@@ -201,7 +264,10 @@ function renderGrid() {
   const rows = allProducts.filter(p =>
     (!state.session || p.session === state.session) &&
     (!state.wear || p.wear === state.wear) &&
-    (!state.type || p.type === state.type)
+    (!state.type || p.type === state.type) &&
+    (state.min == null || p.price >= state.min) &&
+    (state.max == null || p.price <= state.max) &&
+    (!state.size || (p.sizes || []).includes(state.size))
   );
 
   const sort = document.getElementById("sortSelect").value;
