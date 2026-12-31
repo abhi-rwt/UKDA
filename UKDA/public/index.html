@@ -88,6 +88,16 @@
   </a>
 </section>
 
+<!-- CATEGORY TILES -->
+<section class="section" style="padding-bottom:0">
+  <div class="page">
+    <div class="section-head">
+      <h2>Shop by category</h2>
+    </div>
+    <div class="cat-tiles" id="catTiles"></div>
+  </div>
+</section>
+
 <!-- PRODUCTS -->
 <section class="section">
   <div class="page">
@@ -157,6 +167,16 @@ document.addEventListener("DOMContentLoaded", async () => {
       .sort((a, b) => (b.badge === "New") - (a.badge === "New") || UKDA.discount(b) - UKDA.discount(a))
       .slice(0, 16);
     document.getElementById("homeGrid").innerHTML = list.map(UKDA.productCard).join("");
+
+    // category tiles: 6 types, first product image of each
+    const want = ["T-Shirts", "Shirts", "Jeans", "Sarees", "Suit Sets", "Kurtas"];
+    const seen = {};
+    products.forEach(pr => { if (want.includes(pr.type) && !seen[pr.type]) seen[pr.type] = pr; });
+    document.getElementById("catTiles").innerHTML = want.filter(t => seen[t]).map(t => `
+      <a class="cat-tile" href="collections.html?type=${encodeURIComponent(t)}">
+        <img src="${seen[t].image}" alt="${UKDA.escapeHtml(t)}" loading="lazy">
+        <span>${UKDA.escapeHtml(t)}</span>
+      </a>`).join("");
   } catch (err) {
     document.getElementById("homeGrid").innerHTML =
       '<div class="empty-state" style="grid-column:1/-1"><h3>Could not load products</h3><p>Run the server (npm start) and open http://localhost:3000</p></div>';

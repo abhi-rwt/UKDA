@@ -3,13 +3,13 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Your bag — UKDA</title>
+  <title>Collections — UKDA</title>
   <link rel="icon" href="img/oversized-cotton-tee.jpg">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="assets/theme.css?v=1">
-  <link rel="stylesheet" href="assets/store.css?v=1">
+  <link rel="stylesheet" href="assets/theme.css?v=5">
+  <link rel="stylesheet" href="assets/store.css?v=5">
 </head>
 <body>
 
@@ -26,275 +26,270 @@
           <input type="search" name="q" placeholder="Search…" aria-label="Search products">
           <button type="submit" aria-label="Search"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg></button>
         </form>
-        <a class="nav-icon" href="wishlist.html" aria-label="Wishlist"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 20.5s-7.5-4.6-7.5-10A4.3 4.3 0 0 1 12 7.6a4.3 4.3 0 0 1 7.5 2.9c0 5.4-7.5 10-7.5 10z"/></svg><span class="wish-count" data-wish-count data-empty="true">0</span></a>
-        <a class="nav-icon" href="account.html" data-account-link>Sign in</a>
-        <a class="cart-btn" href="cart.html" aria-label="Bag"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M5 8h14l-1.1 11.2a1 1 0 0 1-1 .8H7.1a1 1 0 0 1-1-.8L5 8z"/><path d="M9 8V6.5a3 3 0 0 1 6 0V8"/></svg><span class="cart-count" data-cart-count data-empty="true">0</span></a>
-      </div>
+      <a class="nav-icon" href="wishlist.html" aria-label="Wishlist"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 20.5s-7.5-4.6-7.5-10A4.3 4.3 0 0 1 12 7.6a4.3 4.3 0 0 1 7.5 2.9c0 5.4-7.5 10-7.5 10z"/></svg><span class="wish-count" data-wish-count data-empty="true">0</span></a>
+      <a class="nav-icon" href="account.html" data-account-link>Sign in</a>
+      <a class="cart-btn" href="cart.html" aria-label="Bag"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M5 8h14l-1.1 11.2a1 1 0 0 1-1 .8H7.1a1 1 0 0 1-1-.8L5 8z"/><path d="M9 8V6.5a3 3 0 0 1 6 0V8"/></svg><span class="cart-count" data-cart-count data-empty="true">0</span></a>
     </div>
-  </header>
+  </div>
+</header>
 </div>
 
 <main class="page" style="padding:24px 0 60px">
 
-  <div class="section-head" style="margin-bottom:18px">
-    <span class="eyebrow">Checkout</span>
-    <h2 style="font-size:clamp(1.4rem,2.6vw,2rem)">Your bag</h2>
+  <div class="collect-head">
+    <h1 id="collectTitle">Collections</h1>
+    <p>Use the filters on the left to narrow down by session, wear and type.</p>
   </div>
 
-  <!-- ORDER SUCCESS -->
-  <section id="successCard" class="card success-card" style="display:none">
-    <div class="success-tick">✓</div>
-    <h2>Order placed!</h2>
-    <p>We will call or message you shortly to confirm your order.</p>
-    <div class="order-code" id="orderCode">UKDA-0000</div>
-    <div class="success-list" id="successList"></div>
-    <a class="btn primary" href="shop.html">Continue shopping</a>
-  </section>
+  <div class="filter-layout">
 
-  <!-- CART + FORM -->
-  <div id="checkoutWrap" class="cart-grid">
-    <div>
-      <div id="cartItems"></div>
-
-      <div id="cartEmpty" class="empty-state" style="display:none">
-        <div class="big">🛍️</div>
-        <h3>Your bag is empty</h3>
-        <p>Add something you like — tees, denim, sarees, everything is here.</p>
-        <a class="btn primary" href="shop.html">Start shopping</a>
+    <!-- ============ SIDEBAR FILTER ============ -->
+    <aside class="filters" id="filters">
+      <div class="filters-top">
+        <span>Filters</span>
+        <button type="button" id="clearFilters">Clear all</button>
       </div>
 
-      <section id="checkoutForm" class="card" style="padding:20px;display:none;margin-top:16px">
-        <h3 style="font-size:1.02rem;margin-bottom:14px">Delivery details</h3>
-        <div class="form-grid">
-          <div>
-            <label for="cName">Full name</label>
-            <input id="cName" autocomplete="name" placeholder="Your name">
-          </div>
-          <div>
-            <label for="cPhone">Mobile number</label>
-            <input id="cPhone" inputmode="numeric" maxlength="10" placeholder="10-digit number">
-          </div>
-          <div class="full">
-            <label for="cAddress">Full address</label>
-            <input id="cAddress" autocomplete="street-address" placeholder="House no, street, area, landmark">
-          </div>
-          <div>
-            <label for="cCity">City</label>
-            <input id="cCity" autocomplete="address-level2" placeholder="City">
-          </div>
-          <div>
-            <label for="cState">State</label>
-            <input id="cState" autocomplete="address-level1" placeholder="State">
-          </div>
-          <div>
-            <label for="cPincode">Pincode</label>
-            <input id="cPincode" inputmode="numeric" maxlength="6" placeholder="6-digit pincode">
-          </div>
+      <div class="fgroup">
+        <h4>Session</h4>
+        <div id="swSession"></div>
+      </div>
+
+      <div class="fgroup">
+        <h4>Wear</h4>
+        <div id="swWear"></div>
+      </div>
+
+      <div class="fgroup">
+        <h4>Type</h4>
+        <div id="swType"></div>
+      </div>
+
+      <div class="fgroup">
+        <h4>Price</h4>
+        <div class="price-range">
+          <input type="number" id="priceMin" placeholder="Min ₹" inputmode="numeric">
+          <span>–</span>
+          <input type="number" id="priceMax" placeholder="Max ₹" inputmode="numeric">
         </div>
-
-        <div class="pd-block" style="margin-top:16px">
-          <span class="pd-label">Payment</span>
-          <div class="pay-row">
-            <label class="pay-opt">
-              <input type="radio" name="payment" value="COD" checked>
-              <span><b>Cash on delivery</b><small>Pay when the box reaches you.</small></span>
-            </label>
-            <label class="pay-opt">
-              <input type="radio" name="payment" value="UPI">
-              <span><b>UPI</b><small>We share a UPI link on WhatsApp after confirmation.</small></span>
-            </label>
-            <label class="pay-opt" id="onlineOpt" style="display:none">
-              <input type="radio" name="payment" value="ONLINE">
-              <span><b>Pay online</b><small>UPI / Card / Netbanking via Razorpay — secure payment.</small></span>
-            </label>
-          </div>
+        <div class="price-quick">
+          <button type="button" data-min="0" data-max="399">Under ₹399</button>
+          <button type="button" data-min="400" data-max="799">₹400–799</button>
+          <button type="button" data-min="800" data-max="">₹800+</button>
         </div>
+      </div>
 
-        <button class="btn primary block lg" id="placeBtn" style="margin-top:16px">Place order</button>
-        <p style="margin-top:10px;font-size:.76rem;color:var(--muted-2);text-align:center">
-          Stock is reserved as soon as you place the order. Call us to cancel.
-        </p>
-      </section>
-    </div>
-
-    <!-- SUMMARY -->
-    <aside id="summaryCard" class="card summary">
-      <h3>Order summary</h3>
-      <div id="summaryRows"></div>
-      <div class="sum-row total"><span>Total</span><span id="sumTotal">₹0</span></div>
-      <p id="freeHint" style="font-size:.76rem;color:var(--muted);margin-top:8px"></p>
+      <div class="fgroup">
+        <h4>Size</h4>
+        <div class="size-filter" id="sizeFilter"></div>
+      </div>
     </aside>
+
+    <!-- ============ RESULTS ============ -->
+    <section>
+      <div class="collect-summary">
+        <div class="crumbs" id="crumbs"></div>
+        <select id="sortSelect" aria-label="Sort products">
+          <option value="popular">Sort: Best value</option>
+          <option value="price-low">Price: Low to High</option>
+          <option value="price-high">Price: High to Low</option>
+          <option value="new">Newest first</option>
+        </select>
+      </div>
+
+      <div class="product-grid" id="collectGrid"></div>
+
+      <div id="collectEmpty" class="empty-state" style="display:none">
+        <h3>Nothing matches these filters</h3>
+        <p>Turn off a filter on the left or press Clear all.</p>
+        <button class="btn primary" onclick="resetCollection()">Clear all</button>
+      </div>
+    </section>
+
   </div>
 </main>
 
 <footer class="footer" data-footer></footer>
-<script src="assets/store.js?v=1" defer></script>
+<script src="assets/store.js?v=5" defer></script>
 <script>
-const SHIP = { freeShipAbove: 999, shippingFee: 79 };
-let shipping = SHIP;
+const SESSIONS = ["Men", "Ladies", "Kids"];
+const WEARS = ["Upper", "Lower", "Full"];
+const WEAR_LABEL = { Upper: "Upper wear", Lower: "Lower wear", Full: "Full wear" };
+
+let allProducts = [];
+let state = { session: null, wear: null, type: null, min: null, max: null, size: null };
 
 document.addEventListener("DOMContentLoaded", async () => {
-  const _y = document.getElementById("year"); if (_y) _y.textContent = new Date().getFullYear();
+  const p = new URLSearchParams(location.search);
+  state.session = SESSIONS.includes(p.get("session")) ? p.get("session") : null;
+  state.wear = WEARS.includes(p.get("wear")) ? p.get("wear") : null;
+  state.type = p.get("type") || null;
+
+  document.getElementById("sortSelect").addEventListener("change", renderGrid);
+  document.getElementById("clearFilters").addEventListener("click", resetCollection);
+
+  // price
+  const pMin = document.getElementById("priceMin"), pMax = document.getElementById("priceMax");
+  const onPrice = () => {
+    state.min = pMin.value ? Number(pMin.value) : null;
+    state.max = pMax.value ? Number(pMax.value) : null;
+    syncUrl(); renderGrid();
+  };
+  pMin.addEventListener("input", onPrice);
+  pMax.addEventListener("input", onPrice);
+  document.querySelectorAll(".price-quick button").forEach(b => {
+    b.addEventListener("click", () => {
+      pMin.value = b.dataset.min === "0" ? "" : b.dataset.min;
+      pMax.value = b.dataset.max || "";
+      onPrice();
+    });
+  });
 
   try {
-    const cfg = await UKDA.api("/api/config");
-    shipping = cfg;
-    if (cfg.razorpayKey) {
-      const opt = document.getElementById("onlineOpt");
-      if (opt) opt.style.display = "flex";
-      if (!document.querySelector('script[data-razorpay]')) {
-        const sc = document.createElement("script");
-        sc.src = "https://checkout.razorpay.com/v1/checkout.js";
-        sc.setAttribute("data-razorpay", "1");
-        document.head.appendChild(sc);
-      }
-    }
-  } catch (e) { /* defaults */ }
-
-  renderCart();
-  document.getElementById("placeBtn").addEventListener("click", placeOrder);
-});
-
-function renderCart() {
-  const items = UKDA.cart.items();
-  const wrap = document.getElementById("cartItems");
-  const empty = document.getElementById("cartEmpty");
-  const form = document.getElementById("checkoutForm");
-  const summary = document.getElementById("summaryCard");
-
-  if (!items.length) {
-    wrap.innerHTML = "";
-    empty.style.display = "block";
-    form.style.display = "none";
-    summary.style.display = "none";
+    const list = await UKDA.api("api/products");
+    allProducts = list.products || [];
+  } catch (err) {
+    document.getElementById("collectEmpty").style.display = "block";
+    document.getElementById("collectEmpty").querySelector("p").textContent = "Could not load products. Check the server and refresh.";
     return;
   }
 
-  empty.style.display = "none";
-  form.style.display = "block";
-  summary.style.display = "block";
+  renderFilters();
+  renderSizes();
+  renderGrid();
+});
 
-  wrap.innerHTML = items.map(it => `
-    <div class="cart-item" data-slug="${UKDA.escapeHtml(it.slug)}" data-size="${UKDA.escapeHtml(it.size)}">
-      <img src="${it.image}" alt="${UKDA.escapeHtml(it.name)}">
-      <div>
-        <h4>${UKDA.escapeHtml(it.name)}</h4>
-        <small>Size: ${UKDA.escapeHtml(it.size)} · ${UKDA.money(it.price)}</small>
-        <div class="qty-row">
-          <button type="button" class="ci-minus" aria-label="Decrease">−</button>
-          <span>${it.qty}</span>
-          <button type="button" class="ci-plus" aria-label="Increase">+</button>
-        </div>
-      </div>
-      <div class="ci-right">
-        <span class="ci-price">${UKDA.money(it.price * it.qty)}</span>
-        <button type="button" class="ci-remove">Remove</button>
-      </div>
-    </div>
-  `).join("");
-
-  wrap.querySelectorAll(".cart-item").forEach(row => {
-    const slug = row.dataset.slug;
-    const size = row.dataset.size;
-    const item = items.find(i => i.slug === slug && i.size === size);
-
-    row.querySelector(".ci-minus").onclick = () => { UKDA.cart.setQty(slug, size, item.qty - 1); renderCart(); };
-    row.querySelector(".ci-plus").onclick = () => { UKDA.cart.setQty(slug, size, item.qty + 1); renderCart(); };
-    row.querySelector(".ci-remove").onclick = () => { UKDA.cart.remove(slug, size); renderCart(); };
-  });
-
-  const subtotal = UKDA.cart.subtotal();
-  const ship = subtotal >= shipping.freeShipAbove ? 0 : shipping.shippingFee;
-  const total = subtotal + ship;
-
-  document.getElementById("summaryRows").innerHTML = `
-    <div class="sum-row"><span>Subtotal (${UKDA.cart.count()} items)</span><span>${UKDA.money(subtotal)}</span></div>
-    <div class="sum-row"><span>Shipping</span><span class="${ship === 0 ? "sum-free" : ""}">${ship === 0 ? "Free" : UKDA.money(ship)}</span></div>
-  `;
-  document.getElementById("sumTotal").textContent = UKDA.money(total);
-  document.getElementById("freeHint").textContent = ship === 0
-    ? "You got free shipping."
-    : `Add ₹${shipping.freeShipAbove - subtotal} more for free shipping.`;
+/* ---------------- counts ---------------- */
+function countFor(sel) {
+  return allProducts.filter(p =>
+    (!sel.session || p.session === sel.session) &&
+    (!sel.wear || p.wear === sel.wear) &&
+    (!sel.type || p.type === sel.type)
+  ).length;
 }
 
-async function placeOrder() {
-  const btn = document.getElementById("placeBtn");
-  const items = UKDA.cart.items();
-  if (!items.length) return;
+function allSizes() {
+  const set = new Set();
+  allProducts.forEach(p => (p.sizes || []).forEach(s => set.add(s)));
+  const order = ["XS", "S", "M", "L", "XL", "XXL"];
+  return [...set].sort((a, b) => {
+    const ia = order.indexOf(a), ib = order.indexOf(b);
+    if (ia !== -1 || ib !== -1) return (ia === -1 ? 99 : ia) - (ib === -1 ? 99 : ib);
+    return a.localeCompare(b, undefined, { numeric: true });
+  });
+}
 
-  const customer = {
-    name: document.getElementById("cName").value.trim(),
-    phone: document.getElementById("cPhone").value.replace(/\D/g, ""),
-    address: document.getElementById("cAddress").value.trim(),
-    city: document.getElementById("cCity").value.trim(),
-    state: document.getElementById("cState").value.trim(),
-    pincode: document.getElementById("cPincode").value.replace(/\D/g, "")
+function renderSizes() {
+  const el = document.getElementById("sizeFilter");
+  if (!el) return;
+  el.innerHTML = allSizes().map(s =>
+    `<button type="button" class="size-chip ${state.size === s ? "active" : ""}" data-size="${UKDA.escapeHtml(s)}">${UKDA.escapeHtml(s)}</button>`
+  ).join("");
+  el.onclick = (e) => {
+    const b = e.target.closest(".size-chip"); if (!b) return;
+    state.size = state.size === b.dataset.size ? null : b.dataset.size;
+    syncUrl(); renderSizes(); renderGrid();
   };
-  const payment = document.querySelector('input[name="payment"]:checked').value;
+}
 
-  btn.disabled = true;
-  const original = btn.textContent;
+function allTypes() {
+  return [...new Set(allProducts.map(p => p.type))].sort();
+}
 
-  try {
-    // online payment (Razorpay) — sirf tab jab keys configured hon
-    if (payment === "ONLINE") {
-      btn.textContent = "Opening payment…";
-      const subtotal = UKDA.cart.subtotal();
-      const ship = subtotal >= shipping.freeShipAbove ? 0 : shipping.shippingFee;
-      const amount = subtotal + ship;
+/* ---------------- sidebar switch rows ---------------- */
+function swRow(group, value, label, count, on) {
+  return `<label class="sw ${on ? "on" : ""}">
+    <span class="sw-label">${UKDA.escapeHtml(label)}</span>
+    <span class="sw-count">${count}</span>
+    <input type="radio" name="${group}" value="${UKDA.escapeHtml(value)}" ${on ? "checked" : ""}>
+    <i class="sw-track"></i>
+  </label>`;
+}
 
-      const payOrder = await UKDA.api("/api/payment/create-order", {
-        method: "POST",
-        body: JSON.stringify({ amount })
-      });
+function renderFilters() {
+  // Session
+  const sEl = document.getElementById("swSession");
+  sEl.innerHTML = SESSIONS.map(s => swRow("session", s, s, countFor({ session: s }), state.session === s)).join("");
+  sEl.onclick = (e) => {
+    const label = e.target.closest(".sw"); if (!label) return;
+    const val = label.querySelector("input").value;
+    // clicking an active switch turns it off
+    state.session = state.session === val ? null : val;
+    state.wear = null; state.type = null;
+    syncUrl(); renderFilters(); renderGrid();
+  };
 
-      await new Promise((resolve, reject) => {
-        if (!window.Razorpay) return reject(new Error("Payment window load nahi hui"));
-        const rzp = new window.Razorpay({
-          key: payOrder.key,
-          amount: payOrder.amount,
-          currency: "INR",
-          name: "UKDA",
-          description: "Order payment",
-          order_id: payOrder.orderId,
-          handler: async (resp) => {
-            try {
-              await UKDA.api("/api/payment/verify", { method: "POST", body: JSON.stringify(resp) });
-              resolve();
-            } catch (e) { reject(e); }
-          },
-          modal: { ondismiss: () => reject(new Error("Payment cancelled")) }
-        });
-        rzp.open();
-      });
-    }
+  // Wear
+  const wEl = document.getElementById("swWear");
+  wEl.innerHTML = WEARS.map(w => swRow("wear", w, WEAR_LABEL[w], countFor({ session: state.session, wear: w }), state.wear === w)).join("");
+  wEl.onclick = (e) => {
+    const label = e.target.closest(".sw"); if (!label) return;
+    const val = label.querySelector("input").value;
+    state.wear = state.wear === val ? null : val;
+    state.type = null;
+    syncUrl(); renderFilters(); renderGrid();
+  };
 
-    btn.textContent = "Placing order…";
-    const res = await UKDA.api("/api/orders", {
-      method: "POST",
-      body: JSON.stringify({
-        customer,
-        payment,
-        items: items.map(i => ({ slug: i.slug, size: i.size, qty: i.qty }))
-      })
-    });
+  // Type
+  const tEl = document.getElementById("swType");
+  const types = allTypes();
+  tEl.innerHTML = types.map(t =>
+    swRow("type", t, t, countFor({ session: state.session, wear: state.wear, type: t }), state.type === t)
+  ).join("");
+  tEl.onclick = (e) => {
+    const label = e.target.closest(".sw"); if (!label) return;
+    const val = label.querySelector("input").value;
+    state.type = state.type === val ? null : val;
+    syncUrl(); renderFilters(); renderGrid();
+  };
+}
 
-    UKDA.cart.clear();
+function syncUrl() {
+  const q = new URLSearchParams();
+  if (state.session) q.set("session", state.session);
+  if (state.wear) q.set("wear", state.wear);
+  if (state.type) q.set("type", state.type);
+  history.replaceState(null, "", "collections.html" + (q.toString() ? "?" + q.toString() : ""));
+}
 
-    document.getElementById("checkoutWrap").style.display = "none";
-    document.getElementById("successCard").style.display = "block";
-    document.getElementById("orderCode").textContent = res.orderId;
+function resetCollection() {
+  state = { session: null, wear: null, type: null, min: null, max: null, size: null };
+  const pMin = document.getElementById("priceMin"), pMax = document.getElementById("priceMax");
+  if (pMin) pMin.value = ""; if (pMax) pMax.value = "";
+  syncUrl(); renderFilters(); renderSizes(); renderGrid();
+}
 
-    document.getElementById("successList").innerHTML = items.map(i =>
-      `<div class="sum-row"><span>${UKDA.escapeHtml(i.name)} · ${UKDA.escapeHtml(i.size)} × ${i.qty}</span><span>${UKDA.money(i.price * i.qty)}</span></div>`
-    ).join("") + `<div class="sum-row total"><span>Paid (${payment})</span><span>${UKDA.money(res.total)}</span></div>`;
+/* ---------------- grid ---------------- */
+function renderGrid() {
+  const rows = allProducts.filter(p =>
+    (!state.session || p.session === state.session) &&
+    (!state.wear || p.wear === state.wear) &&
+    (!state.type || p.type === state.type) &&
+    (state.min == null || p.price >= state.min) &&
+    (state.max == null || p.price <= state.max) &&
+    (!state.size || (p.sizes || []).includes(state.size))
+  );
 
-    window.scrollTo({ top: 0, behavior: "smooth" });
-  } catch (err) {
-    UKDA.toast(err.message || "Could not place the order", "error");
-    btn.disabled = false;
-    btn.textContent = original;
-  }
+  const sort = document.getElementById("sortSelect").value;
+  if (sort === "price-low") rows.sort((a, b) => a.price - b.price);
+  else if (sort === "price-high") rows.sort((a, b) => b.price - a.price);
+  else if (sort === "new") rows.sort((a, b) => String(b.createdAt || "").localeCompare(String(a.createdAt || "")));
+  else rows.sort((a, b) => UKDA.discount(b) - UKDA.discount(a));
+
+  const crumbs = [];
+  if (state.session) crumbs.push(state.session);
+  if (state.wear) crumbs.push(WEAR_LABEL[state.wear]);
+  if (state.type) crumbs.push(state.type);
+
+  document.getElementById("collectTitle").textContent = crumbs.length ? crumbs[crumbs.length - 1] : "Collections";
+  document.getElementById("crumbs").innerHTML = crumbs.length
+    ? crumbs.map((c, i) => `<b>${UKDA.escapeHtml(c)}</b>${i < crumbs.length - 1 ? '<span class="sep">›</span>' : ""}`).join("") +
+      `<span class="sep">·</span><span>${rows.length} ${rows.length === 1 ? "product" : "products"}</span>`
+    : `<span>All products</span><span class="sep">·</span><span>${rows.length} products</span>`;
+
+  document.getElementById("collectGrid").innerHTML = rows.map(UKDA.productCard).join("");
+  document.getElementById("collectEmpty").style.display = rows.length ? "none" : "block";
+  document.getElementById("collectGrid").style.display = rows.length ? "" : "none";
 }
 </script>
 </body>

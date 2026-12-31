@@ -341,6 +341,7 @@ body.home .topnav.scrolled .nav-search:focus-within { border-color: #111; backgr
           <div>
             <h4>Company</h4>
             <ul>
+              <li><a href="about.html">About UKDA</a></li>
               <li><a href="privacy.html">Privacy policy</a></li>
               <li><a href="admin.html">Admin</a></li>
             </ul>
@@ -381,6 +382,76 @@ body.home .topnav.scrolled .nav-search:focus-within { border-color: #111; backgr
     els.forEach(el => io.observe(el));
   }
 
+
+  /* ---------------- header search suggestions ---------------- */
+  let _searchCache = null;
+  async function searchProducts() {
+    if (_searchCache) return _searchCache;
+    try {
+      const d = await api("/api/products");
+      _searchCache = d.products || [];
+    } catch (e) { _searchCache = []; }
+    return _searchCache;
+  }
+
+  function initSearchSuggest() {
+    const form = document.querySelector(".nav-search");
+    if (!form) return;
+    const input = form.querySelector("input");
+    if (!input) return;
+
+    const box = document.createElement("div");
+    box.className = "search-suggest";
+    form.appendChild(box);
+
+    const hide = () => { box.classList.remove("open"); box.innerHTML = ""; };
+
+    input.addEventListener("input", async () => {
+      const q = input.value.trim().toLowerCase();
+      if (q.length < 2) return hide();
+      const list = await searchProducts();
+      const hits = list.filter(p => (p.name + " " + p.type + " " + p.session).toLowerCase().includes(q)).slice(0, 6);
+      if (!hits.length) {
+        box.innerHTML = `<div class="ss-empty">No match for “${escapeHtml(input.value.trim())}”</div>`;
+        box.classList.add("open");
+        return;
+      }
+      box.innerHTML = hits.map(p => `
+        <a class="ss-row" href="product.html?slug=${encodeURIComponent(p.slug)}">
+          <img src="${p.image}" alt="">
+          <span><b>${escapeHtml(p.name)}</b><small>${escapeHtml(p.type)} · ${money(p.price)}</small></span>
+        </a>`).join("");
+      box.classList.add("open");
+    });
+
+    input.addEventListener("keydown", (e) => { if (e.key === "Escape") hide(); });
+    document.addEventListener("click", (e) => { if (!form.contains(e.target)) hide(); });
+    form.addEventListener("submit", hide);
+  }
+
+  /* ---------------- mobile bottom nav ---------------- */
+  function buildBottomNav() {
+    if (document.querySelector(".bottom-nav")) return;
+    const page = (location.pathname.split("/").pop() || "index.html");
+    const item = (href, label, icon) => `
+      <a class="bn-item ${page === href ? "active" : ""}" href="${href}">
+        ${icon}<span>${label}</span>
+      </a>`;
+    const home = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M4 11.5 12 4l8 7.5V20a1 1 0 0 1-1 1h-4v-6h-6v6H5a1 1 0 0 1-1-1z"/></svg>';
+    const shop = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M4 8h16l-1.2 11a1 1 0 0 1-1 .9H6.2a1 1 0 0 1-1-.9z"/><path d="M9 8V6.5a3 3 0 0 1 6 0V8"/></svg>';
+    const heart = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 20.5s-7.5-4.6-7.5-10A4.3 4.3 0 0 1 12 7.6a4.3 4.3 0 0 1 7.5 2.9c0 5.4-7.5 10-7.5 10z"/></svg>';
+    const bag = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M5 8h14l-1.1 11.2a1 1 0 0 1-1 .8H7.1a1 1 0 0 1-1-.8L5 8z"/><path d="M9 8V6.5a3 3 0 0 1 6 0V8"/></svg>';
+    const nav = document.createElement("nav");
+    nav.className = "bottom-nav";
+    nav.setAttribute("aria-label", "Quick navigation");
+    nav.innerHTML =
+      item("index.html", "Home", home) +
+      item("shop.html", "Shop", shop) +
+      item("wishlist.html", "Wishlist", heart) +
+      item("cart.html", "Bag", bag);
+    document.body.appendChild(nav);
+  }
+
   function initChrome() {
     paintCartCount();
     paintWishCount();
@@ -388,6 +459,8 @@ body.home .topnav.scrolled .nav-search:focus-within { border-color: #111; backgr
     buildNav();
     buildFooter();
     initReveal();
+    initSearchSuggest();
+    buildBottomNav();
 
     const nav = document.querySelector(".topnav");
     if (nav) {
@@ -402,3 +475,4 @@ body.home .topnav.scrolled .nav-search:focus-within { border-color: #111; backgr
 
   return { money, toast, api, cart, wishlist, productCard, discount, escapeHtml, paintCartCount, paintWishCount, paintAccount, SESSIONS, WEARS, WEAR_LABEL };
 })();
+

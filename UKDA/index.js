@@ -39,8 +39,32 @@ app.get("/api/config", (req, res) => {
   res.json({
     freeShipAbove: FREE_SHIP_ABOVE,
     shippingFee: SHIPPING_FEE,
-    razorpayKey: process.env.RAZORPAY_KEY_ID || null
+    razorpayKey: process.env.RAZORPAY_KEY_ID || null,
+    whatsapp: (process.env.WHATSAPP_NUMBER || "").replace(/\D/g, "")
   });
+});
+
+/* ---------------- coupons ---------------- */
+const COUPONS = {
+  FIRST10: { type: "percent", value: 10, max: 200, minOrder: 499, label: "10% off (up to ₹200)" },
+  UKDA50:  { type: "flat", value: 50, max: 50, minOrder: 299, label: "₹50 off" }
+};
+
+function couponDiscount(code, subtotal) {
+  const c = COUPONS[String(code || "").toUpperCase().trim()];
+  if (!c) return { ok: false, error: "Invalid coupon code" };
+  if (subtotal < c.minOrder) return { ok: false, error: `Coupon needs a minimum order of ₹${c.minOrder}` };
+  const off = c.type === "percent"
+    ? Math.min(c.max, Math.round(subtotal * c.value / 100))
+    : Math.min(c.max, c.value);
+  return { ok: true, code: String(code).toUpperCase().trim(), discount: off, label: c.label };
+}
+
+app.post("/api/coupon", (req, res) => {
+  const subtotal = Math.round(Number((req.body || {}).subtotal) || 0);
+  const r = couponDiscount((req.body || {}).code, subtotal);
+  if (!r.ok) return res.json({ ok: false, error: r.error });
+  res.json({ ok: true, code: r.code, discount: r.discount, label: r.label });
 });
 
 /* ---------------- auth (sign in) ---------------- */
@@ -220,7 +244,7 @@ app.get("/api/products/:slug", async (req, res) => {
 /* ---------------- orders ---------------- */
 app.post("/api/orders", async (req, res) => {
   try {
-    const { customer = {}, items = [], payment } = req.body || {};
+    const { customer = {}, items = [], payment, coupon } = req.body || {};
 
     const name = String(customer.name || "").trim();
     const phone = String(customer.phone || "").trim();
@@ -252,19 +276,32 @@ app.post("/api/orders", async (req, res) => {
     }
 
     const subtotal = priced.reduce((s, i) => s + i.price * i.qty, 0);
-    const shipping = subtotal >= FREE_SHIP_ABOVE ? 0 : SHIPPING_FEE;
-    const total = subtotal + shipping;
+
+    // coupon (server pe hi check hota hai)
+    let discount = 0, couponCode = "";
+    if (coupon) {
+      const r = couponDiscount(coupon, subtotal);
+      if (!r.ok) return res.json({ ok: false, error: r.error });
+      discount = r.discount;
+      couponCode = r.code;
+    }
+
+    const payable = subtotal - discount;
+    const shipping = payable >= FREE_SHIP_ABOVE ? 0 : SHIPPING_FEE;
+    const total = payable + shipping;
 
     const order = await db.createOrder({
       customer: { name, phone, address, city, state, pincode },
       items: priced,
       payment,
       subtotal,
+      discount,
+      coupon: couponCode,
       shipping,
       total
     });
 
-    res.json({ ok: true, orderId: order.orderId, total, subtotal, shipping });
+    res.json({ ok: true, orderId: order.orderId, total, subtotal, shipping, discount });
 
   } catch (err) {
     console.error("Order error:", err);
